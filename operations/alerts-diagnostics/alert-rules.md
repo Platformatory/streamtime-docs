@@ -14,7 +14,7 @@ or add your own.
 
 | Rules for | Built-in rules cover | Where in the console |
 |---|---|---|
-| A **fleet** | Kubernetes and the fleet's shared services: nodes, pods, storage, monitoring | The fleet's **Monitoring** cards → **Alert Rules** |
+| A **fleet** | Kubernetes and the fleet's shared services: nodes, pods, storage, monitoring. With automatic certificates, also [certificate renewal and expiry]({{ site.baseurl }}/operations/alerts-diagnostics/certificate-alerts/) | The fleet's **Monitoring** cards → **Alert Rules** |
 | A **Kafka cluster** (Apache Kafka, Confluent, WarpStream) | Brokers and partitions: free disk space, under-replicated and offline partitions, controller state, and more | The cluster's **Monitoring** cards → **Alert Rules** |
 | A **ClickHouse** cluster | Instances down, disk space, replication lag, and more | The cluster's **Monitoring** cards → **Alert Rules** |
 | A **Flink** deployment (Apache Flink) | Jobs restarting, failing or slow checkpoints, no free task slots, memory pressure | The API only, for now |
@@ -32,7 +32,7 @@ created the resource is emailed too.
 | **Rule group** | Rules are grouped; a new rule goes in the resource's default group |
 | **PromQL expression** | The condition. The alert fires for every series the query returns |
 | **For duration** | How long the condition must hold first, for example `5m` |
-| **Severity** | `critical` or `warning` by convention; your alert channels can route on it |
+| **Severity** | `critical` or `warning` by convention; your alert channels can route on it. `notice` marks an informational heads-up: it goes to Slack and webhooks, never to PagerDuty, and is not investigated automatically |
 | **Enabled** | Turn a rule off without deleting it |
 
 Rules marked **Default** are built in; rules you add are **Custom**. You

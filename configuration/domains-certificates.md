@@ -189,3 +189,11 @@ Choose the base domain when you create a fleet (**Base Domain** in the
 console, `--domain` in the CLI, `domain` in the API). The fleet's
 endpoints are published under it, and its Kafka clusters reuse the
 fleet's wildcard certificate.
+
+## Certificate alerts
+
+A fleet whose domain has **automatic certificates** gets default alerts for
+renewal and expiry, covering the fleet's certificate and the workload
+certificates issued for it. See
+[Certificate alerts]({{ site.baseurl }}/operations/alerts-diagnostics/certificate-alerts/).
+Uploaded certificates are not watched: renew them before they expire.
