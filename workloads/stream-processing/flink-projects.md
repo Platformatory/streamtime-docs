@@ -470,7 +470,8 @@ resource and apply. See
 ## Run a version
 
 Moving the project's HEAD to a version deploys it. The first time, name
-the job and its Job Workspace.
+the job and its Job Workspace. While that job is still being deployed, a move
+is refused with a 409 and HEAD stays where it was; try again once it finishes.
 
 {% capture ui %}
 On the project's **Deployments** tab, choose the **Version**; the first

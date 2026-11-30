@@ -375,7 +375,13 @@ A session job downloads its JAR when it starts, so the JAR location must be an
 used and is refused with a 400. To run a JAR you ship yourself, deploy it as a
 project version. If a job can't start, for example because the JAR can't be
 fetched, it moves to **Error** within a few minutes and shows the reason from
-Flink, instead of staying in **Provisioning**.
+Flink, instead of staying in **Provisioning**. A deployment that Flink refuses
+ends in **Error** at once, and one that can't be installed or doesn't come up
+ends in **Error** after a limited number of attempts.
+
+While a job is being deployed, a change that would deploy it again is refused
+with a 409 and nothing is saved. Wait for it to finish, or delete the job.
+After a failed deployment, correct the setting and save it to deploy again.
 
 A job runs as wide as the Flink Units you give it, so it has no parallelism
 setting of its own, and it keeps its saved state where its Job Workspace does.
