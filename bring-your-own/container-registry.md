@@ -16,7 +16,7 @@ Two things you can bring:
 
 | | What it does | Where |
 |---|---|---|
-| **A private mirror registry** | Streamtime copies the images it needs into your registry, and fleets pull from there. For air-gapped or controlled environments | **Settings → Container Registry** (root organization), or first-time setup at **Image Registries** |
+| **A private registry** | Used two ways. **Builds:** Kafka Connect and Flink push the images they build to it. **Mirror** (when **Pull platform images from this registry** is on): Streamtime copies the images it needs into it, and fleets, the agent and Kafka clusters pull from there. For air-gapped or controlled environments | **Settings → Container Registry** (root organization), or first-time setup at **Image Registries** |
 | **Registry credentials** | Streamtime tracks new versions of the packages it installs, and needs read access to GitHub Container Registry and Quay.io for it (Docker Hub is optional). The same credentials pull artefacts in private and air-gapped installations | First-time setup, **Image Registries** |
 
 ## Before you start
@@ -39,9 +39,14 @@ Two things you can bring:
 2. Enter **Registry URL**, and **Username (optional)** and **Password /
    Token (optional)** if the registry needs them. Add a **Destination
    namespace (optional)** for registries that need one.
-3. Select **Test Connection**. It shows **Connected successfully.** when
+3. Turn on **Pull platform images from this registry** to use it as a
+   mirror: fleets, the agent and Kafka clusters then pull their images
+   from it. Leave it off for a registry that only stores Kafka Connect
+   and Flink builds; everything else keeps pulling from public
+   registries. First-time setup turns it on, since it asks for a mirror.
+4. Select **Test Connection**. It shows **Connected successfully.** when
    Streamtime can sign in.
-4. Save, then select **Sync Now** to copy the images into your mirror.
+5. Save, then, as a mirror, select **Sync Now** to copy the images into it.
    The copy runs in the background; this page doesn't show its progress
    yet.
 {% endcapture %}
@@ -54,13 +59,16 @@ curl -X POST "$API/container-registry/" \
   -d '{"container_registry_url": "mirror.example.com",
        "container_registry_username": "<user>",
        "container_registry_password": "<token>",
-       "container_registry_namespace": "your-org"}'
+       "container_registry_namespace": "your-org",
+       "container_registry_mirror_images": true}'
 
 # Copy the images into the mirror.
 curl -X POST "$API/container-registry/sync/" \
   -H "Authorization: Bearer $STREAMTIME_TOKEN"
 ```
 
+`container_registry_mirror_images` is `false` when left out: the
+registry then only stores Kafka Connect and Flink builds.
 `GET $API/container-registry/` shows the saved settings (not the
 password); `DELETE` removes them.
 {% endcapture %}
@@ -79,6 +87,7 @@ organizations_container_registry_create.sync(
         "container_registry_url": "mirror.example.com",
         "container_registry_username": "<user>",
         "container_registry_password": "<token>",
+        "container_registry_mirror_images": True,
     }),
 )
 organizations_container_registry_sync_create.sync(ORG, client=client)
@@ -98,6 +107,7 @@ await organizationsContainerRegistryCreate({
     container_registry_url: "mirror.example.com",
     container_registry_username: "<user>",
     container_registry_password: "<token>",
+    container_registry_mirror_images: true,
   },
 });
 await organizationsContainerRegistrySyncCreate({ path });
@@ -109,6 +119,7 @@ resp, err := call("POST", "/container-registry/", map[string]any{
     "container_registry_url":      "mirror.example.com",
     "container_registry_username": "<user>",
     "container_registry_password": "<token>",
+    "container_registry_mirror_images": true,
 })
 if err != nil {
     return err

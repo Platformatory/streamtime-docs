@@ -218,11 +218,24 @@ resp, err := http.DefaultClient.Do(req)
 {% capture api %}{% include code-tabs.html id="check-tailnet-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet.
+```bash
+streamtime connectivity tailscale validate
+```
+Checks the saved settings, including the saved client secret, and prints
+each check with its result. The command exits with status 1 when a check
+fails, so scripts and CI can use it after an install. Options such as
+`--tailnet`, `--address`, `--client-id` and `--operator-tag` check a
+different value without saving it; `--client-secret` prompts for a secret
+to check instead of the saved one. `-O json` prints the full result. Run it
+as a root organization administrator.
 {% endcapture %}
 
 {% capture mcp %}
-Not available through MCP yet.
+Ask your assistant *"Do the Tailscale settings work?"*. It uses the
+`validate_tailscale_config` tool, which checks the saved settings and
+returns each check with its result. The tool changes nothing. It works
+when you connect as a root organization administrator signed in with your
+own account, not with an API key.
 {% endcapture %}
 
 {% include tabs.html id="check-tailnet" ui=ui api=api cli=cli mcp=mcp %}
