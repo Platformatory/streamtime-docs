@@ -35,7 +35,7 @@ Each cloud lets you create and operate Kubernetes fleets, which are the foundati
 
   | Cloud | Credentials |
   | --- | --- |
-  | AWS | Access key ID and secret access key (plus a session token for temporary credentials) |
+  | AWS | Access key ID and secret access key of an IAM user. See [permissions and access keys]({{ site.baseurl }}/fleet-management/aws/#choose-how-streamtime-accesses-your-account) |
   | GCP | The service account key, as the key file's JSON |
   | Azure | Subscription ID, tenant ID, client ID and client secret |
   | OCI | Tenancy OCID, user OCID, API key fingerprint and private key |

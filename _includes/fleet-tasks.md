@@ -29,6 +29,12 @@
     network_terraform
                  captured markdown for the network's Terraform tab (required
                  with network_body; OCI differs, see oracle.md)
+    heading      optional markdown heading marker for the task sections
+                 (default "##"). A guided page passes "###" to nest the tasks
+                 under its own parts.
+    before_create, before_status, before_delete
+                 optional captured markdown placed just before that task, for
+                 a guided page's part headings and warnings
     shots        optional folder under assets/images/ holding the UI
                  screenshots. Each one shows once its file exists:
                  account-basic-info.png, account-credentials.png,
@@ -46,8 +52,9 @@
 {%- assign s = include.shots -%}
 {%- assign rn = f | replace: "-", "_" -%}
 {%- assign kn = k | replace: "-", "_" -%}
+{%- assign h = include.heading | default: "##" -%}
 
-## Before you start
+{{ h }} Before you start
 
 - A **Base Domain** for the fleet's endpoints, added under **Settings**.
 - For the API: an access token in `STREAMTIME_TOKEN` and your organization
@@ -61,7 +68,7 @@
 ---
 
 {% if include.account_section %}{{ include.account_section }}{% else %}
-## Register the cloud account
+{{ h }} Register the cloud account
 
 A cloud account holds the credentials Streamtime uses to create resources
 in your {{ n }} account. Register it once; every fleet on that account uses it.
@@ -370,8 +377,9 @@ the record from Streamtime and leaves the cloud network in place.
 ---
 {% endif %}
 
+{{ include.before_create }}
 {% if include.create_section %}{{ include.create_section }}{% else %}
-## Create a fleet
+{{ h }} Create a fleet
 
 {% capture ui %}
 1. In the sidebar, select **Fleet**, then **+ Add Fleet**.
@@ -633,8 +641,9 @@ To manage a fleet that already exists, import it by identifier:
 
 ---
 
+{{ include.before_status }}
 {% if include.status_section %}{{ include.status_section }}{% else %}
-## Check fleet status
+{{ h }} Check fleet status
 
 A fleet's **Status** is one of Incomplete, Pending, Provisioning, Updating,
 Restarting, Deleting, Healthy or Error. The Agent's connection and the
@@ -755,7 +764,7 @@ It uses `get_fleet_status` (pass `refresh` to collect a fresh report),
 ---
 
 {% if include.update_section %}{{ include.update_section }}{% else %}
-## Update the fleet or the Agent
+{{ h }} Update the fleet or the Agent
 
 You can turn the workload node pool's autoscaling on or off, and change the
 accounts that receive the fleet's monitoring data. Streamtime can't apply
@@ -911,7 +920,8 @@ API.
 {% endif %}
 ---
 
-## Delete the fleet
+{{ include.before_delete }}
+{{ h }} Delete the fleet
 
 Delete every cluster and workload on the fleet first; Streamtime refuses to
 delete a fleet that still hosts one. Deleting the fleet removes the
@@ -992,7 +1002,7 @@ remove those first.
 {% if include.remove_account_section %}{{ include.remove_account_section }}{% else %}
 ---
 
-## Remove the cloud account
+{{ h }} Remove the cloud account
 
 {: .warning }
 Delete every fleet on the account first, and wait until they are gone.

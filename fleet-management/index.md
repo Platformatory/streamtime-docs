@@ -31,7 +31,7 @@ Creating a Kubernetes fleet in Streamtime is the foundational step for deploying
    > For BYOK fleets, you can optionally specify provider and region details for placement metadata to optimize for latency, compliance, or cost.
 
 4. **Advanced Configuration**
-   - **AWS**: use an existing VPC or create one, and choose its address range and availability zones. See [AWS]({{ site.baseurl }}/fleet-management/aws/#fleet-settings).
+   - **AWS**: use an existing VPC or create one, and choose its address range and availability zones. See [Prepare your AWS account]({{ site.baseurl }}/fleet-management/aws/#prepare-your-aws-account) and [fleet settings]({{ site.baseurl }}/fleet-management/aws/#fleet-settings).
    - **GCP**: use an existing VPC network or create one, and optionally a Cloud KMS key. See [GCP]({{ site.baseurl }}/fleet-management/gcp/#fleet-settings).
    - **OCI**: use an existing VCN or create one, choose the node shape and logs bucket, and optionally a KMS key. See [Oracle]({{ site.baseurl }}/fleet-management/oracle/#fleet-settings).
    - **Azure**: use an existing VNet or create one, and choose the node size and availability zones. See [Azure]({{ site.baseurl }}/fleet-management/azure/#fleet-settings).
