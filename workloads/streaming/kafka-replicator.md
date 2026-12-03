@@ -36,6 +36,13 @@ migrations, or to bring data closer to its readers.
 - **Advanced Configuration**: MirrorMaker 2 or Cluster Link tuning, such
   as checkpoints, heartbeats, offset sync topics and producer and consumer
   settings.
+- **Restart failed tasks automatically** (MirrorMaker 2, on by default):
+  when a replication task fails, it is restarted automatically, with a
+  growing delay between attempts. **You can only set it when you create the
+  replicator.** Once the replicator is deployed it cannot be changed; an
+  update that would change it is rejected. In the API it is
+  `auto_restart_enabled` in `mirrormaker2_advanced_settings`. To change it,
+  create a new replicator with the setting you need.
 
 ---
 
@@ -232,3 +239,105 @@ tab, and the lag alert fires when it passes the threshold.
 {% capture update_body %}{"topic_whitelist": "orders.*,payments.*", "lag_alert_threshold": 5000}{% endcapture %}
 
 {% include workload-tasks.md name="Kafka Replicator" id="replicator" res="orders-dr" path="kafka-replicator" py_mod="kafka_replicators" py_mod_reconcile="kafka_replicator" py_fn="organizations_kafka_replicator" ts_fn="organizationsKafkaReplicator" menu="Replicators" cli="kafka-replicator" cli_reconcile="yes" update_body=update_body update_note=update_note create_section=create_section shots="kafka-replicator" %}
+
+---
+
+## Restart, pause, stop and resume replication
+
+For a deployed **MirrorMaker 2** replicator (not Cluster Link) you can:
+
+| Operation | What it does |
+|---|---|
+| **Restart failed tasks** | Restarts only the replication tasks that have failed. |
+| **Restart all workers** | Restarts every worker, one at a time. With one worker, replication pauses briefly while it restarts. |
+| **Pause replication** | Pauses copying messages. Refused while a task has failed: restart failed tasks first, or stop instead. |
+| **Stop replication** | Stops copying messages. |
+| **Resume replication** | Continues a paused or stopped replicator from where it left off. |
+
+One operation runs at a time, and not while the replicator is being
+created, updated or deleted. Once the replicator is deployed, its page
+shows the replication state next to its status: **Paused** or
+**Stopped**, or **Running** while the replicator is healthy. The
+replication state is hidden while the replicator is being deployed,
+redeployed or deleted. In the **Replicators** list, a healthy replicator
+whose replication is paused or stopped shows **Paused** or **Stopped** as
+its status. The page also shows the operation in progress and, when an
+operation fails, what went wrong and what to do.
+
+If a pause, stop or resume fails after it changed the replicator, the
+change is undone. The error then shows why the operation failed and,
+beneath it, what happened to the change: it was undone; it was left in
+place because the replicator was changed again in the meantime (check its
+status before you try again); or it could not be undone (run the same
+operation again). A paused or stopped replicator stays paused or stopped
+through later updates until you resume it.
+
+{% capture ops_ui %}
+1. In the sidebar, select **Replicators**, then open the replicator.
+2. Select **Actions**, then the operation. **Stop replication** and
+   **Restart all workers** ask you to confirm.
+3. The page shows the operation in progress, then the new replication
+   state, or what went wrong.
+{% endcapture %}
+
+{% capture ops_curl %}
+```bash
+# restart-failed-tasks, restart-workers, pause, stop or resume
+curl -X POST "$API/kafka-replicator/orders-dr/pause/" \
+  -H "Authorization: Bearer $STREAMTIME_TOKEN"
+# 202 {"replication_state": "running", "current_operation": "pause"}
+
+# Poll until current_operation is null
+curl "$API/kafka-replicator/orders-dr/" -H "Authorization: Bearer $STREAMTIME_TOKEN"
+```
+
+The request returns `202` at once. Poll the replicator: when
+`current_operation` is `null`, the operation has finished;
+`replication_state` shows the result, and `last_operation_error` says
+what went wrong if it failed (`code` and `message`). For a pause, stop or
+resume that had to undo its change, `last_operation_error.rollback` adds
+`status` (`reverted`, `skipped` or `failed`) and a `message`; it is absent
+or `null` when nothing had to be undone. `409` means the operation is not possible
+right now (another operation is running, the replicator is being updated,
+it is not deployed yet, or it is a Cluster Link replicator); the response's
+`error` says why. `503` means the operation was not started (`code`
+`not_started`), or it ended without reporting a result before the request
+could confirm it (`code` `no_result`); check the replicator's status, then
+try again.
+{% endcapture %}
+{% capture ops_python %}
+```python
+# One module per operation: organizations_kafka_replicator_restart_failed_tasks,
+# _restart_workers, _pause, _stop and _resume.
+from streamtime_sdk.api.kafka_replicator import organizations_kafka_replicator_pause
+
+resp = organizations_kafka_replicator_pause.sync_detailed(ORG, "orders-dr", client=client)
+assert resp.status_code == 202  # resp.parsed.current_operation == "pause"
+```
+{% endcapture %}
+{% capture ops_typescript %}
+```typescript
+await client.post({
+  url: "/organizations/{org_identifier}/kafka-replicator/{identifier}/pause/",
+  path: { org_identifier: org, identifier: "orders-dr" },
+});
+```
+{% endcapture %}
+{% capture ops_go %}
+```go
+resp, err := call("POST", "/kafka-replicator/orders-dr/pause/", nil)
+```
+{% endcapture %}
+{% capture ops_api %}{% include code-tabs.html id="replicator-ops-api" curl=ops_curl python=ops_python typescript=ops_typescript go=ops_go %}{% endcapture %}
+
+{% capture ops_cli %}
+Not available in the CLI yet. Use the UI or the API.
+{% endcapture %}
+
+{% capture ops_mcp %}
+Not available in MCP yet. Use the UI or the API.
+{% endcapture %}
+
+{% include tabs.html id="replicator-ops" ui=ops_ui api=ops_api cli=ops_cli mcp=ops_mcp %}
+
+{% comment %}#2138: the Python snippet was checked against the generated SDK offline (mock transport: POST /organizations/{org}/kafka-replicator/{id}/pause/, 202 parsed). The curl, TypeScript and Go snippets have not been run against a running stack yet.{% endcomment %}

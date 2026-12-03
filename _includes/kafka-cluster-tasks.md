@@ -521,7 +521,22 @@ resp, err := call("POST", "/kafka/{{ c }}/packages/update/", map[string]any{
 {% capture api %}{% include code-tabs.html id=tid curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet. Use the UI or API.
+```bash
+streamtime kafka upgrade {{ c }} --version <version> --wait
+```
+
+The command prints the Operation ID. With `--wait` it follows the upgrade
+(`--timeout`, default 1800 seconds) and exits with an error if it doesn't
+complete. `--component` picks the part of the cluster to upgrade (default
+`main`).
+
+For Confluent Platform on VMs, list the versions you can upgrade to, or
+upgrade to the newest one:
+
+```bash
+streamtime kafka upgrade {{ c }} --list-versions
+streamtime kafka upgrade {{ c }} --latest --wait
+```
 {% endcapture %}
 
 {% capture mcp %}
@@ -603,7 +618,19 @@ resp, err = call("DELETE", "/kafka/{{ c }}/topics/payments/",
 {% capture api %}{% include code-tabs.html id=tid curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet. Use the UI or API.
+```bash
+streamtime kafka topics create {{ c }} payments --partitions 6 --replication-factor 3 \
+  --config retention.ms=604800000
+streamtime kafka topics list {{ c }} --search pay
+streamtime kafka topics get {{ c }} payments
+streamtime kafka topics update {{ c }} payments --partitions 12
+streamtime kafka topics update {{ c }} payments --set retention.ms=86400000 --unset cleanup.policy
+streamtime kafka topics delete {{ c }} payments
+```
+
+`list` shows one page (50 topics by default); use `--page`, `--page-size`
+(up to 200) or `--search` to see more. `get` masks sensitive settings.
+`delete` asks first; add `--yes` in scripts.
 {% endcapture %}
 
 {% capture mcp %}
