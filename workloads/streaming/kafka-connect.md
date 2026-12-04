@@ -24,6 +24,9 @@ plugins you choose, and manages the connectors on it.
 - **Monitoring**: a dashboard, metrics and logs for the cluster and its
   connectors.
 
+Each Connect cluster is billed on its own: see
+[Kafka Connect billing]({{ site.baseurl }}/workloads/streaming/kafka-connect-billing/).
+
 ## Settings
 
 **Basic Configuration**: **Identifier** and **Provider** (Strimzi or
