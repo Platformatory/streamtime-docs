@@ -369,8 +369,8 @@ Your VPC must be in the fleet's region and have:
   table, so nodes can pull images and reach AWS.
 - **Load balancer tags:** `kubernetes.io/role/elb=1` on public subnets and
   `kubernetes.io/role/internal-elb=1` on private subnets.
-- **Free IP addresses:** at least 50 in the VPC for the fleet. Every node and
-  pod takes an address from its subnet, so allow more for each Kafka cluster.
+- **Free IP addresses:** at least 50, or Streamtime refuses to create the
+  fleet. Plan for far more, as shown in [How many free IP addresses](#how-many-free-ip-addresses).
 
 **How Streamtime picks subnets.** A subnet is *public* when its route table
 has a route to an internet gateway, and *private* otherwise. A subnet with no
@@ -378,7 +378,49 @@ route table of its own follows the VPC's main route table. A public cluster
 uses **all** the VPC's public subnets, and a private cluster **all** its
 private subnets, so keep subnets you don't want used in another VPC.
 
-{% comment %}#2128: add the measured free-IP number per Kafka cluster here once the lifecycle run has produced it.{% endcomment %}
+#### How many free IP addresses
+
+Every node and every pod takes an address from its subnet. EKS also keeps
+spare addresses on each node so new pods start quickly. Budget by node, using
+the most a node of each size holds:
+
+| Node size | Addresses to budget per node |
+|---|---|
+| `large` | 30 |
+| `xlarge` and bigger | 60 |
+
+These figures are a rough guide worked out from node sizes. Real use is often
+lower.
+
+**The fleet.** A fleet starts with six `large` nodes: three for shared
+services and three for workloads. Budget **about 250** addresses. That covers
+the nodes, the cluster's control plane, load balancers, and the extra nodes
+EKS adds for a short time while it updates them. On a Shared fleet with more
+than 15 Kafka Units, add 30 for every 5 Kafka Units above 15.
+
+**Each Kafka cluster.**
+
+- **Shared tenancy:** the cluster runs on the fleet's workload nodes, which
+  the fleet budget already covers. Add **about 10** for its load balancer.
+- **Isolated or Dedicated tenancy:** the cluster gets its own nodes, one per
+  broker. A cluster has one broker per Kafka Unit, and at least 3 in
+  production organizations. Budget this per broker:
+
+  | Workload | 30 per broker | 60 per broker |
+  |---|---|---|
+  | Apache Kafka, Confluent Platform | up to 8 Kafka Units | more than 8 Kafka Units |
+  | Redpanda | up to 5 Kafka Units | more than 5 Kafka Units |
+  | WarpStream | — | all sizes |
+
+  Then add one broker's worth for scaling up, and about 10 for the load
+  balancer.
+
+For example, an Isolated Apache Kafka cluster of 6 Kafka Units has 6 brokers:
+6 × 30 + 30 + 10 = **220** addresses. Add that to the fleet's 250, and the
+VPC needs about **470** free addresses.
+
+Nodes are spread across the subnets Streamtime uses, so give each subnet its
+share: divide the total by the number of availability zones, and round up.
 
 #### Private clusters
 
