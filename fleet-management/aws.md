@@ -358,15 +358,15 @@ Your VPC must be in the fleet's region and have:
 
 - **DNS:** both **DNS resolution** and **DNS hostnames** turned on.
 - **Availability zones:** subnets in at least two zones that EKS supports.
-- **Subnets:** public and private subnets for a public cluster, private 
-  subnets for a private cluster. We recommend both.
+- **Subnets:** Public and private subnets for a public cluster, private subnets for a private cluster.
 - **Public IP addresses:** **Auto-assign public IPv4 address** turned on for
   public subnets, so nodes placed there can reach the internet and join the
   cluster.
 - **Internet gateway:** attached to the VPC, with a `0.0.0.0/0` route in the
   public subnets' route table.
-- **NAT gateway:** a `0.0.0.0/0` route to it in the private subnets' route
-  table, so nodes can pull images and reach AWS.
+- **NAT gateway:** Private subnets must have a `0.0.0.0/0` route to a NAT gateway
+  so that nodes can pull container images, access AWS services, and reach
+  required external endpoints.
 - **Load balancer tags:** `kubernetes.io/role/elb=1` on public subnets and
   `kubernetes.io/role/internal-elb=1` on private subnets.
 - **Free IP addresses:** at least 50, or Streamtime refuses to create the
@@ -421,6 +421,40 @@ VPC needs about **470** free addresses.
 
 Nodes are spread across the subnets Streamtime uses, so give each subnet its
 share: divide the total by the number of availability zones, and round up.
+
+#### Bring your own key (BYOK)
+
+You can optionally provide a customer-managed AWS KMS key during fleet creation
+to encrypt supported infrastructure and storage resources.
+
+Your KMS key must meet the following requirements:
+
+- **Key type:** An enabled, symmetric, customer-managed key that supports
+  encryption and decryption.
+- **Account and region:** The key must belong to the same AWS account and region
+  as the fleet.
+- **Key policy:** Must allow the required IAM delegation for Streamtime to use
+  the key.
+- **IAM permissions:** The AWS provider IAM principal must have
+  `kms:DescribeKey`, `kms:GetKeyPolicy`, `kms:CreateGrant` and
+  `iam:SimulatePrincipalPolicy` permissions in addition to the existing fleet
+  provisioning permissions.
+- **Configuration:** Provide the full KMS key ARN in the
+  **Encryption key (optional)** field during fleet creation. Aliases are not
+  supported.
+- **Encryption coverage:** EKS secrets, EC2 root volumes, EBS persistent volumes,
+  fleet logs and managed tiered storage buckets for Confluent Kafka, Strimzi and
+  Redpanda. SSE-KMS and S3 Bucket Keys are enabled for supported managed buckets.
+- **Key lifecycle:** The key can only be configured during fleet creation and
+  cannot be changed afterward. Fleet deletion preserves the customer-managed key
+  and shared Auto Scaling KMS grant.
+- **Backward compatibility:** If no key is provided, the existing provisioning
+  and encryption behaviour remains unchanged.
+
+Customer-supplied S3 buckets retain their existing encryption configuration.
+
+Do not disable or delete the KMS key while active fleets or other AWS
+resources depend on it.
 
 #### Private clusters
 
