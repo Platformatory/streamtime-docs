@@ -35,6 +35,15 @@ project version, and is sized in **Flink Units**.
   any cluster on the fleet can read another's state. Cloud fleets have no
   durable store yet and keep state on the pods' temporary disk, so **Keep
   running state** and **Resume from the latest checkpoint** are refused there.
+- **Jobs survive a JobManager restart** on a kind or BYOK fleet that keeps its
+  state in RustFS: an Apache Flink Job Workspace brings its jobs back by
+  itself. Other Job Workspaces, including every one on a cloud fleet, do not:
+  deploy their jobs again. A workspace created before this was added gets it
+  at its next update that redeploys it, such as a change of **Optimization
+  Goal** (changing only the description or tags does not). That update restarts
+  the JobManager once, and the jobs running then must be deployed again. After
+  that, a change of **Optimization Goal** brings running jobs back by itself,
+  provided the fleet has room for the new size.
 - **State handling** per job: **Start fresh** (stateless), **Keep running
   state** (savepoint) or **Resume from the latest checkpoint** (last-state).
 - **Flink Web UI** on every deployment, with metrics, logs and alerts.
