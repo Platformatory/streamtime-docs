@@ -436,8 +436,15 @@ The kubeconfig and the Agent's API key are never printed, also with
 {% endcapture %}
 
 {% capture mcp %}
-Not available in MCP yet. Connect the cluster from the UI or the API.
-{% comment %}Gap: #1811{% endcomment %}
+Ask your assistant, for example: *"How do I install the Agent on edge-lab?"*
+or *"Is the Agent on edge-lab connected?"*
+
+It uses `get_agent_install_instructions`, which explains the automatic and
+the manual install and returns the Agent's connection and the cluster's
+bootstrap status. The assistant never sees the Agent's settings (they hold
+its API key, shown only once), so the install itself runs from the UI or the
+CLI.
+{% comment %}Starting the install from MCP: #1811{% endcomment %}
 {% endcapture %}
 
 {% include tabs.html id="byok-connect" ui=ui api=api cli=cli mcp=mcp %}

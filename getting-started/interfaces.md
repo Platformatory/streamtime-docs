@@ -113,9 +113,9 @@ your MCP client at it with an API key that has the **MCP Agent** role:
 }
 ```
 
-MCP tools read status, metrics, logs, alerts and benchmarks, and can
-create a Kafka cluster; they see exactly what the API sees for that
-organization.
+MCP tools read status, metrics, logs, alerts and benchmarks, help you get
+started, and can create a Kafka cluster; they see exactly what the API sees
+for that organization. See [MCP]({{ site.baseurl }}/getting-started/mcp/).
 
 ## Terraform
 

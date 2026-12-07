@@ -1,0 +1,122 @@
+---
+title: MCP
+nav_order: 2
+parent: Interfaces
+grand_parent: Getting Started
+permalink: /getting-started/mcp/
+---
+
+# MCP
+
+AI assistants such as Claude Code and Cursor can work with Streamtime
+through MCP (the Model Context Protocol). The assistant acts as you: it sees
+what your role can see in your organization, and nothing else.
+
+## Connect your assistant
+
+The MCP server is part of the API, at
+`https://api.example.com/organizations/<org>/mcp/` (HTTP transport). Sign
+in with an API key that has the **MCP Agent** role, or with your own
+sign-in token:
+
+```json
+{
+  "mcpServers": {
+    "streamtime": {
+      "url": "https://api.example.com/organizations/<org>/mcp/",
+      "headers": { "X-Streamtime-Key": "<mcp-agent-key>" }
+    }
+  }
+}
+```
+
+An API key's role decides what the assistant may do; with a sign-in token,
+your own role does. See [API keys and OAuth clients]({{ site.baseurl }}/getting-started/api-keys/).
+
+## Getting started
+
+Ask your assistant, for example:
+
+- *"How do I get started with Streamtime?"* It checks your organization's
+  setup: a cloud account (optional), a fleet, the Agent connected, a first
+  workload, and alert notifications. It says what is done and what to do
+  next.
+- *"What can I run on Streamtime?"* It lists the workload types (Kafka,
+  Kafka Connect, Kafka Replicator, Flink, ClickHouse and Virtual Kafka) with
+  the options your organization can use.
+- *"How do I install the Agent on edge-lab?"* It explains the automatic and
+  the manual install, says where to get the Agent's settings, and checks
+  whether the Agent is connected.
+
+{: .note }
+The Agent's settings include its API key, which Streamtime shows only once.
+Your assistant never fetches them: it points you to the CLI
+(`streamtime fleet connect <fleet> --manual`, which writes them to files only
+you can read) or to **Agent Management** in the console. See
+[Connect the cluster]({{ site.baseurl }}/fleet-management/byok/#connect-the-cluster).
+
+## The whole API
+
+Beyond the tools for status, metrics, logs, alerts and benchmarks, the
+assistant can use any part of the Streamtime API your organization allows,
+read from the same OpenAPI document the API publishes. It looks up an
+operation, reads its parameters, and calls it as you, so a new API feature
+is available to your assistant as soon as your installation has it.
+
+It does this with three tools:
+
+| Tool | What it does |
+|---|---|
+| `list_api_operations` | Lists the groups of operations, or the operations in a group or matching a search |
+| `describe_api_operation` | Shows one operation's parameters, request body and response |
+| `call_api` | Runs one operation as you, in your organization |
+
+What you get back is what the API returns for your role. Credentials, keys,
+certificates and other secrets are masked before the assistant sees them,
+and very large results are shortened, with a hint on how to narrow them
+(filters or pagination).
+
+### Changes need your consent
+
+An operation that changes something runs only after the assistant shows you
+what it will do and you agree. Automated alert investigations never change
+anything.
+
+{: .note }
+These tools are for MCP clients. The assistant in the console does not use
+them yet.
+
+{: .note }
+For now, MCP reads only: your organization can list, inspect and validate,
+but not create or change resources through `call_api`. Creating a Kafka
+cluster with `create_kafka_cluster` works as before.
+
+### Which operations are available
+
+Your installation's administrator decides which parts of the API MCP clients
+may use, in **Settings → System Config**, key `mcp_api_operation_policy`:
+
+| Field | Meaning |
+|---|---|
+| `read_tags` | Operation groups the assistant may read |
+| `write_tags` | Operation groups the assistant may change (always with your consent). Empty turns changes off |
+| `read_operation_ids` | Operations that send a request body but change nothing, such as validating a configuration or previewing sizing |
+| `deny_operation_ids` | Operations never available, by ID; `*` matches any text |
+
+Operations that show or issue credentials, such as the Agent's settings,
+kubeconfigs and secrets, are denied by default. Your role's permissions
+still apply to every call: the setting can only narrow what MCP may do.
+
+## Tools
+
+| Tool | Reads or changes |
+|---|---|
+| `get_setup_status` | Reads your organization's getting-started checklist |
+| `list_workload_types` | Reads the workload types and their options |
+| `get_agent_install_instructions` | Reads how to install the Agent on a fleet, and its connection status |
+| `list_api_operations`, `describe_api_operation` | Read the API's operations |
+| `call_api` | Reads, or changes with your consent, through any allowed operation |
+| `get_fleet_status`, `get_cluster_status`, metrics, logs and alerts tools | Read status and monitoring data |
+| `create_kafka_cluster` | Creates a Kafka cluster |
+
+Your MCP client lists every tool with its description.
