@@ -23,7 +23,9 @@ organization sets its own.
 Streamtime also uses an embedding model: OpenAI, OpenAI-compatible
 servers and Google offer one; Anthropic and Groq don't. Without it,
 incidents are matched by alert name and resource only. With OpenAI the
-default is `text-embedding-3-small`.
+default is `text-embedding-3-small`. The same model powers
+[docs search]({{ site.baseurl }}/getting-started/mcp/#ask-the-docs) for MCP
+assistants.
 
 The API key is stored as a secret and only its last four characters are
 ever shown.

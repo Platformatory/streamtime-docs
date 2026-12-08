@@ -55,6 +55,28 @@ Your assistant never fetches them: it points you to the CLI
 you can read) or to **Agent Management** in the console. See
 [Connect the cluster]({{ site.baseurl }}/fleet-management/byok/#connect-the-cluster).
 
+## Ask the docs
+
+Ask *"How do I connect a fleet over Tailscale?"* or any other "how do I…"
+question, and your assistant searches this documentation with `search_docs`.
+It answers from the sections closest in meaning and links the pages it used.
+The docs come with your Streamtime installation, so the answers match the
+version you run, in every install (single image, Docker Compose and Helm).
+
+Docs search uses your organization's **embedding model**, the one set in
+**Streamtime AI** settings, on the **Model** tab. See
+[AI models]({{ site.baseurl }}/bring-your-own/ai-models/). Without one, the
+assistant says that docs search is not available and names the setting.
+
+The first question in an organization prepares the docs for search, which
+can take up to a minute; the assistant may ask you to try again shortly.
+After an upgrade, only the pages that changed are prepared again.
+
+{: .note }
+Docs search sends the documentation text and your questions to your
+embedding model's provider, the same provider your organization chose for
+Streamtime AI. Nothing about your organization's resources is sent.
+
 ## The whole API
 
 Beyond the tools for status, metrics, logs, alerts and benchmarks, the
@@ -114,6 +136,7 @@ still apply to every call: the setting can only narrow what MCP may do.
 | `get_setup_status` | Reads your organization's getting-started checklist |
 | `list_workload_types` | Reads the workload types and their options |
 | `get_agent_install_instructions` | Reads how to install the Agent on a fleet, and its connection status |
+| `search_docs` | Searches this documentation |
 | `list_api_operations`, `describe_api_operation` | Read the API's operations |
 | `call_api` | Reads, or changes with your consent, through any allowed operation |
 | `get_fleet_status`, `get_cluster_status`, metrics, logs and alerts tools | Read status and monitoring data |
