@@ -24,7 +24,11 @@ Google Cloud fleets are in preview.
 ## Prerequisites
 
 - **A service account** with a JSON key, that can create GKE clusters, VPC
-  networks, Cloud Storage buckets and service accounts in the project.
+  networks, Cloud Storage buckets and service accounts in the project. For
+  Flink clusters it also changes the Flink state bucket's settings and IAM
+  policy, giving each cluster access to its own folder only (the Storage Admin
+  role covers this). See
+  [Where checkpoints and savepoints are kept]({{ site.baseurl }}/workloads/stream-processing/flink/#where-checkpoints-and-savepoints-are-kept).
 - **A Base Domain** for the fleet's endpoints, added under **Settings**.
 
 **Cloud account credentials**

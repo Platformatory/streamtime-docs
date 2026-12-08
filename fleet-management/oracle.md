@@ -30,6 +30,20 @@ You register the account once, then create fleets on it.
 
    Streamtime then creates and manages compute, networking, storage and
    OKE resources in that compartment.
+
+   For the logs bucket and for each Flink cluster, Streamtime also creates an
+   IAM user and group with a Customer Secret Key, in the tenancy or, when you
+   set a **Domain OCID**, in that identity domain. The group needs to manage
+   users and groups there, for example:
+
+   ```text
+   Allow group <group-name> to manage users in tenancy
+   Allow group <group-name> to manage groups in tenancy
+   ```
+
+   Each Flink cluster gets its own bucket and a policy that names only that
+   bucket. See
+   [Where checkpoints and savepoints are kept]({{ site.baseurl }}/workloads/stream-processing/flink/#where-checkpoints-and-savepoints-are-kept).
 2. **An API key for that user.** See
    [Managing API keys](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm#two).
    You need its fingerprint and the unencrypted private key.

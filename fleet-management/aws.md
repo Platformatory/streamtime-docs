@@ -55,8 +55,9 @@ account avoids this.
 
 #### Exact IAM policy
 
-This policy covers creating, updating, scaling and deleting a fleet and its
-Kafka clusters. Each statement's `Sid` names its purpose:
+This policy covers creating, updating, scaling and deleting a fleet, its
+Kafka clusters and its Flink clusters. Each statement's `Sid` names its
+purpose:
 
 | Statement | Purpose |
 |---|---|
@@ -67,6 +68,7 @@ Kafka clusters. Each statement's `Sid` names its purpose:
 | `ClusterIdentity` | Connect the cluster to IAM so in-cluster components can use short-lived roles |
 | `ServiceLinkedRoles` | Let AWS create the roles its EKS, Auto Scaling and load balancer services need |
 | `StorageUsers`, `StorageBuckets` | Create and remove object storage for logs and Kafka |
+| `FlinkStateRoles`, `FlinkStateBucket` | Give each Flink cluster a role that reaches only its own checkpoints and savepoints, and expire old versions in the fleet's Flink state bucket. See [Where checkpoints and savepoints are kept]({{ site.baseurl }}/workloads/stream-processing/flink/#where-checkpoints-and-savepoints-are-kept) |
 
 <details markdown="1">
 <summary>Show the IAM policy (JSON)</summary>
@@ -272,6 +274,31 @@ Kafka clusters. Each statement's `Sid` names its purpose:
         "s3:PutBucketTagging"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "FlinkStateRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:GetRole",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies",
+        "iam:PutRolePolicy",
+        "iam:TagRole",
+        "iam:UpdateAssumeRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/streamtime/flink-state/stf-*"
+    },
+    {
+      "Sid": "FlinkStateBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::st-*-flink-state"
     }
   ]
 }
@@ -443,8 +470,9 @@ Your KMS key must meet the following requirements:
   **Encryption key (optional)** field during fleet creation. Aliases are not
   supported.
 - **Encryption coverage:** EKS secrets, EC2 root volumes, EBS persistent volumes,
-  fleet logs and managed tiered storage buckets for Confluent Kafka, Strimzi and
-  Redpanda. SSE-KMS and S3 Bucket Keys are enabled for supported managed buckets.
+  fleet logs, managed tiered storage buckets for Confluent Kafka, Strimzi and
+  Redpanda, and the Flink state bucket. SSE-KMS and S3 Bucket Keys are enabled
+  for supported managed buckets.
 - **Key lifecycle:** The key can only be configured during fleet creation and
   cannot be changed afterward. Fleet deletion preserves the customer-managed key
   and shared Auto Scaling KMS grant.
@@ -503,11 +531,14 @@ the VPC and load balancers are internal. Two network paths must exist
 | IAM roles for the cluster and nodes | EKS and EC2 |
 | An IAM identity provider for the cluster, and [in-cluster roles](#roles-used-inside-the-cluster) | Short-lived access for in-cluster components |
 | S3 bucket | The fleet's logs |
+| S3 bucket `st-<id>-<fleet>-flink-state`, made with the first Flink cluster | Flink checkpoints and savepoints, a folder per cluster |
+| An IAM role per Flink cluster, under `/streamtime/flink-state/` | Lets that cluster reach only its own folder |
 | VPC, subnets, route tables, internet gateway, and a NAT gateway with its Elastic IP for private clusters | Only with a Streamtime-managed VPC |
 | Load balancers and EBS volumes | Created from inside the cluster as workloads need them |
 
 Resources are tagged with `FleetId`, so you can find a fleet's resources in
-AWS.
+AWS. The Flink cluster roles are tagged `streamtime:fleet` (the fleet) and
+`streamtime:purpose` set to `flink-state`.
 {% endcapture %}
 
 {% capture before_status %}
@@ -531,6 +562,7 @@ use short-lived credentials from IAM roles for service accounts (IRSA):
 |---|---|---|
 | `<fleet>-streamtime-agent` | The Agent, cluster autoscaling and fleet logs | Manage node groups and S3 buckets, scale nodes, and manage IAM users, access keys and policies |
 | `<fleet>-ebs-csi` | The storage driver | Create, attach and delete EBS volumes and snapshots |
+| `stf-<id>-<cluster>`, one per Flink cluster | That cluster's Flink pods | Read, write and delete objects in the cluster's own folder of the Flink state bucket, and, on a fleet with a customer-managed KMS key, use the key only through S3 for that bucket |
 
 {: .warning }
 The Agent's role **can manage IAM in the account**: it can create users and
@@ -552,7 +584,7 @@ the next.
 | Delete | Permanently lost | What stays |
 |---|---|---|
 | **1. [Kafka cluster]({{ site.baseurl }}/workloads/streaming/apache-kafka/#delete-the-cluster)** | Its topics, messages and configuration. Copy or replicate what you need first | The fleet |
-| **2. Fleet** | The EKS cluster, nodes and everything on them; the fleet's IAM roles and policies; its logs and logs bucket; a Streamtime-managed VPC | Your own VPC, its subnets and gateways, and the fleet's two security groups in it |
+| **2. Fleet** | The EKS cluster, nodes and everything on them; the fleet's IAM roles and policies; its logs and logs bucket; its Flink state bucket and any Flink cluster roles left; a Streamtime-managed VPC | Your own VPC, its subnets and gateways, and the fleet's two security groups in it |
 | **3. Cloud account** | Streamtime's copy of the access key | Everything in AWS, including the IAM user and its key |
 
 After deleting a fleet that used your own VPC, remove

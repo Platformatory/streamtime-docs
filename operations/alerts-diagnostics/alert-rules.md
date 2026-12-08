@@ -24,6 +24,35 @@ An alert that fires shows in the console and goes to the fleet's
 [email]({{ site.baseurl }}/bring-your-own/email/) set up, the person who
 created the resource is emailed too.
 
+## Apache Kafka defaults
+
+New Apache Kafka clusters include one Kafka exporter. It collects topic and
+consumer group metrics for all topics and groups by default. Administrators can
+change the topic and group filters or turn the exporter off in the workload
+chart values. The default pod requests 50 millicores and 64 MiB of memory, with
+limits of 500 millicores and 256 MiB. Filtering out a topic or group removes the
+data needed to alert on it. Turning off the exporter removes data for both the
+consumer lag and stalled-topic rules.
+
+| Default | When it fires |
+|---|---|
+| `TooLargeConsumerGroupLag` | The sum of nonnegative lag across a topic's partitions is above 10,000 for one consumer group for 10 minutes. |
+| `NoMessageForTooLong` | A topic had new messages during the preceding hour, then its partition offsets showed no forward movement for 30 minutes. The condition must hold for another 5 minutes. One alert fires per topic. Internal topics and topics with insufficient recent or historical samples are excluded. |
+| `CertificateExpiration` | A Strimzi-managed certificate for this cluster is less than 30 days from expiry for 5 minutes. |
+| `UnderReplicatedPartitions` and `OfflinePartitions` | These broker rules continue to report replication and availability problems. The singular `UnderReplicatedPartition` rule was removed from new default sets. |
+
+The stalled-topic rule expects regular scrapes every 30 seconds or one minute.
+Slower scrapes, outages, and newly added partitions can delay or suppress the
+alert. A batch topic can alert during a quiet period after a batch. The alert
+resolves when new messages arrive or when the last activity ages out of the
+history window, about 90 minutes into continued silence.
+
+Existing Apache Kafka clusters keep their saved rules. To adopt the new
+defaults, review the affected rules individually with your administrator,
+preserve customized rules and disabled states, and sync that cluster. A chart
+update enables collection. Review the old stalled-topic rule before updating
+the chart, since it can alert on idle partitions once metrics arrive.
+
 ## A rule
 
 | Field | What it is |

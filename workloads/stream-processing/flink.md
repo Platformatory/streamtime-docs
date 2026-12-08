@@ -27,18 +27,18 @@ project version, and is sized in **Flink Units**.
   given. These numbers are provisional. What a Flink Unit is, and what it
   takes from the fleet: [Capacity units]({{ site.baseurl }}/about/scaling/#flink-units).
 - **RocksDB state** in every Job Workspace.
-- **Checkpoints and savepoints on by default.** On a kind or BYOK fleet they go
-  to the fleet's RustFS, in the `flink` bucket under
-  `<organization>/<cluster>`, and the last 3 checkpoints are kept. A job that
-  stops or restarts resumes from them. Deleting the cluster removes its
-  folder. The fleet's RustFS holds one shared credential for all clusters, so
-  any cluster on the fleet can read another's state. Cloud fleets have no
-  durable store yet and keep state on the pods' temporary disk, so **Keep
-  running state** and **Resume from the latest checkpoint** are refused there.
-- **Jobs survive a JobManager restart** on a kind or BYOK fleet that keeps its
-  state in RustFS: an Apache Flink Job Workspace brings its jobs back by
-  itself. Other Job Workspaces, including every one on a cloud fleet, do not:
-  deploy their jobs again. A workspace created before this was added gets it
+- **Checkpoints and savepoints on by default**, in object storage on the
+  fleet, in a folder of the cluster's own. On AWS, Google Cloud and Oracle
+  Cloud fleets they go to the cloud's own object storage, reached with an
+  identity that belongs to that cluster alone; on kind and BYOK fleets, to
+  the fleet's RustFS. A job that stops or restarts resumes from them, and
+  deleting the cluster removes them. See
+  [Where checkpoints and savepoints are kept](#where-checkpoints-and-savepoints-are-kept).
+- **Jobs survive a JobManager restart** on a fleet that keeps Flink state in
+  its RustFS (kind and BYOK fleets, and a cloud fleet without a cloud logs
+  bucket): an Apache Flink Job Workspace brings its jobs back by itself. A Job
+  Workspace that keeps its state in the cloud's object storage does not:
+  deploy its jobs again. A workspace created before this was added gets it
   at its next update that redeploys it, such as a change of **Optimization
   Goal** (changing only the description or tags does not). That update restarts
   the JobManager once, and the jobs running then must be deployed again. After
@@ -70,6 +70,199 @@ testing. Confluent Manager for Flink also asks for the application JAR (or a
 project version), entry class and arguments, and its license. Task slots,
 TaskManager count, security, Web UI, savepoint and checkpoint settings are not
 asked for; the API still accepts them as overrides.
+
+## Where checkpoints and savepoints are kept
+
+An Apache Flink cluster keeps its checkpoints and savepoints in object storage
+on its fleet, in a folder of its own: `<organization>/<cluster>/checkpoints`
+and `<organization>/<cluster>/savepoints`. Streamtime sets this up when it
+creates the cluster, so there is nothing to configure.
+
+| Fleet | Where state is kept | What can read and write it |
+|---|---|---|
+| **AWS** (EKS) | The fleet's Flink state bucket in Amazon S3, `st-<id>-<fleet>-flink-state` | An IAM role made for this cluster alone, which its pods use through the cluster's Kubernetes service account (IRSA). It reaches only the cluster's folder. No access keys. |
+| **Google Cloud** (GKE) | The fleet's Flink state bucket in Cloud Storage, `st-<id>-<fleet>-flink-state` | The cluster's Kubernetes service account, through Workload Identity. It reads and writes only the cluster's folder, and can list object names in the bucket. No keys. |
+| **Oracle Cloud** (OKE) | A bucket of the cluster's own in OCI Object Storage, `st-<id>-<cluster>-state` | An IAM user and group made for this cluster alone, with a policy that names only its bucket, and one Customer Secret Key, kept in a Secret in the cluster's namespace |
+| **kind or BYOK**, and any fleet without a cloud logs bucket | The fleet's RustFS, in the `flink` bucket | The fleet's one RustFS credential, shared by every cluster on the fleet, so any cluster on the fleet can read another's state |
+
+`<id>` is a short code Streamtime derives from the organization and the fleet
+(and the cluster, on Oracle Cloud), so two organizations sharing a cloud
+account never share a bucket.
+
+### Why each cluster has an identity of its own
+
+Flink runs your job code. If its pods used the fleet's own credentials (the
+Agent's), job code could reach every bucket and much of the cloud account. So
+each cluster gets an identity that can reach only its own state, and the
+Agent's identity is never given to Flink pods. The state bucket is also
+separate from the fleet's logs bucket, so job code can't read the fleet's logs.
+
+### Why Oracle Cloud gets a bucket per cluster
+
+On AWS and Google Cloud, an identity's access can be limited to a folder
+inside a bucket, and the pods sign in with short-lived tokens, not keys. One
+bucket per fleet, with a folder per cluster, keeps clusters apart there.
+
+On Oracle Cloud, the S3-compatible API that Flink uses accepts only Customer
+Secret Keys, and a key can do whatever its group's policies allow. A policy can
+be limited to one bucket, but not reliably to a folder inside a bucket. With
+one shared bucket, any cluster's key could read or overwrite another cluster's
+checkpoints and savepoints. So each cluster gets its own bucket and a policy
+that names only that bucket.
+
+This key is the one static credential in Flink state storage. It reaches only
+its cluster's bucket, is kept in Streamtime's secret store and in the cluster's
+Secret, and never appears in the cluster's settings, its Helm values or what
+the API returns for the cluster. Streamtime deletes it with the cluster.
+
+### Encryption
+
+- **AWS:** the bucket's default encryption. On a fleet created with a
+  [customer-managed KMS key]({{ site.baseurl }}/fleet-management/aws/#bring-your-own-key-byok),
+  the bucket is encrypted with that key (SSE-KMS with S3 Bucket Keys), and each
+  cluster's role may use the key only through S3 and only for this bucket. The
+  key policy must let IAM principals in the account use the key, as it must for
+  the fleet's logs bucket.
+- **Google Cloud and Oracle Cloud:** the cloud's default encryption. On Google
+  Cloud the bucket also has uniform bucket-level access and public access
+  prevention; on Oracle Cloud each bucket is private.
+
+### How long state is kept
+
+- A checkpoint is taken every 60 seconds, and the last 3 are kept. Your
+  Streamtime operator can change how many are kept. Checkpoints are kept when a
+  job is cancelled.
+- Savepoints are kept until you delete the cluster.
+- On AWS the bucket is versioned. Earlier versions of replaced checkpoint files
+  are removed after a day, and so are uploads that never finished, so old
+  checkpoints don't pile up.
+
+### When cloud storage can't be set up
+
+A cluster that can't get its cloud storage (for example, when the cloud
+account lacks a permission) uses the fleet's RustFS instead, if the fleet runs
+one. Otherwise the cluster fails, and its status says why. A cluster keeps the
+storage it was first deployed with: one that started on RustFS stays there
+when it's updated later.
+
+**Keep running state** and **Resume from the latest checkpoint** need state
+that survives a restart, so they're offered once the cluster runs with its
+storage. A cluster without it keeps state on its pods' temporary disk, and
+those options are refused.
+
+### What deleting removes
+
+| Delete | Removed |
+|---|---|
+| **The cluster** | Its folder, including every checkpoint and savepoint (on AWS, every earlier version too); on Oracle Cloud, its bucket; and its identity (role, Workload Identity grant, or user, group, policy and key) |
+| **The fleet** | The fleet's Flink state bucket, and the identity of any cluster still on the fleet. Flink clusters don't block deleting their fleet |
+
+{: .warning }
+**Deleting a cluster deletes its savepoints.** Copy any savepoint you want to
+keep before you delete the cluster.
+
+On an AWS fleet with a customer-managed KMS key, Streamtime deletes the Flink
+state bucket only when its own records show it created that bucket. Otherwise
+the bucket is kept and the fleet deletion stops with an error.
+
+### What the fleet's cloud account needs
+
+Streamtime makes each cluster's storage and identity with the fleet's cloud
+account:
+
+- **AWS:** creating, updating and deleting the cluster roles under
+  `/streamtime/flink-state/` and their inline policy, and setting the Flink
+  state bucket's lifecycle rule. The
+  [exact IAM policy]({{ site.baseurl }}/fleet-management/aws/#exact-iam-policy)
+  includes these (`FlinkStateRoles` and `FlinkStateBucket`).
+- **Google Cloud:** changing the Flink state bucket's settings and its IAM
+  policy, and deleting objects in it. The Storage Admin role covers this.
+- **Oracle Cloud:** creating an IAM user and group with a Customer Secret Key
+  for each cluster, in the tenancy or, when the cloud account sets a
+  **Domain OCID**, in that identity domain; and creating policies and buckets in
+  the fleet's compartment. See
+  [Fleets on Oracle Cloud]({{ site.baseurl }}/fleet-management/oracle/#prerequisites).
+
+{: .note }
+A Python Job Workspace with restricted outbound traffic reaches its state over
+HTTPS only to the address ranges your Streamtime operator lists for the cloud,
+in the `flink_state_egress_cidrs_aws`, `flink_state_egress_cidrs_gcp` or
+`flink_state_egress_cidrs_oci` setting (comma-separated CIDR ranges). Without
+it, the workspace fails to deploy with an error that names the setting.
+
+### Check where a cluster keeps its state
+
+{% capture ui %}
+1. In the sidebar, select **Flink** and open the cluster.
+2. On the **Overview** tab, in the **Capacity** card, read **State storage**:
+   **Kept across restarts** when the cluster keeps its state in object
+   storage, or **Temporary disk** when it doesn't.
+{% endcapture %}
+
+{% capture curl %}
+```bash
+curl -H "Authorization: Bearer $STREAMTIME_TOKEN" \
+  "https://api.example.com/organizations/<org>/flink/<cluster>/"
+```
+
+The response includes:
+
+```json
+"effective_checkpoints_location": "s3://st-<id>-<fleet>-flink-state/<org>/<cluster>/checkpoints",
+"effective_savepoints_location": "s3://st-<id>-<fleet>-flink-state/<org>/<cluster>/savepoints"
+```
+
+The locations start with `s3://` on AWS, Oracle Cloud and RustFS, and with
+`gs://` on Google Cloud.
+{% endcapture %}
+{% capture python %}
+```python
+import httpx
+
+cluster = httpx.get(
+    "https://api.example.com/organizations/<org>/flink/<cluster>/",
+    headers={"Authorization": f"Bearer {token}"},
+).json()
+print(cluster["effective_checkpoints_location"])
+print(cluster["effective_savepoints_location"])
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+const response = await fetch(
+  "https://api.example.com/organizations/<org>/flink/<cluster>/",
+  { headers: { Authorization: `Bearer ${token}` } },
+);
+const cluster = await response.json();
+console.log(cluster.effective_checkpoints_location, cluster.effective_savepoints_location);
+```
+{% endcapture %}
+{% capture go %}
+```go
+req, _ := http.NewRequest("GET", "https://api.example.com/organizations/<org>/flink/<cluster>/", nil)
+req.Header.Set("Authorization", "Bearer "+token)
+resp, err := http.DefaultClient.Do(req)
+// decode the JSON body: effective_checkpoints_location, effective_savepoints_location
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="flink-state-location-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+
+{% capture cli %}
+```bash
+streamtime flink get <cluster>    # prints effective_checkpoints_location and effective_savepoints_location
+```
+{% endcapture %}
+
+{% capture mcp %}
+Not available in MCP yet.
+{% endcapture %}
+
+{% capture terraform %}
+Not exposed by the provider: `streamtime_flink` manages the cluster, and its
+state locations are reported by the API only.
+{% endcapture %}
+
+{% include tabs.html id="flink-state-location" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
 
 ---
 

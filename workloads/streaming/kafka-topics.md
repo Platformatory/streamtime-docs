@@ -8,12 +8,13 @@ permalink: /workloads/streaming/kafka-topics/
 
 # Topics, messages and schemas
 
-Every Kafka cluster's page has a **Manage Topics** view, with three tabs:
+Every Kafka cluster's page has a **Manage Topics** view, with four tabs:
 
 | Tab | What you can do |
 |---|---|
 | **Configuration** | List topics; create, change and delete them. Partitions can only grow |
 | **Messages** | Read messages on a topic, oldest or newest first, ten at a time. Reading never affects the applications consuming the topic |
+| **Consumer Groups** | The consumer groups reading the topic, with their lag, each linking to its page in [Consumer groups]({{ site.baseurl }}/workloads/streaming/kafka-groups/) |
 | **Schemas** | Links to the subjects that belong to the topic. Shown when the cluster has a schema registry. Schemas are browsed and managed in [Schemas]({{ site.baseurl }}/workloads/streaming/kafka-schemas/) |
 
 Confluent Platform on VMs shows **Configuration** only.
@@ -95,3 +96,9 @@ Schemas are browsed and managed in **Administration → Schemas**: see
 [Schemas]({{ site.baseurl }}/workloads/streaming/kafka-schemas/). A topic's
 **Schemas** tab, and the **Schema** column of the topic list, link to its
 subjects there.
+
+## Consumer groups
+
+The groups reading a topic are listed on its **Consumer Groups** tab. Groups
+are browsed, reset and deleted in **Administration → Consumer Groups**: see
+[Consumer groups]({{ site.baseurl }}/workloads/streaming/kafka-groups/).
