@@ -55,6 +55,23 @@ Your assistant never fetches them: it points you to the CLI
 you can read) or to **Agent Management** in the console. See
 [Connect the cluster]({{ site.baseurl }}/fleet-management/byok/#connect-the-cluster).
 
+## Set up a fleet with an assistant
+
+In your MCP client, choose `get_started` for a setup checklist or
+`set_up_fleet` for a guided setup. In the console assistant, ask
+*“Help me set up a fleet.”*
+
+The assistant walks you through the cloud account or your own cluster,
+planned workloads, sizing, and placement. It shows the proposed defaults
+and asks for your approval before creating the fleet. To change advanced
+settings, name the settings you want to change. Clients that support MCP
+form elicitation can show simple choices in a form. You can also answer in
+chat, including in the console assistant.
+
+After submitting the fleet setup, the assistant reports the **Operation ID**
+and uses it to check progress. Follow any Agent installation steps it shows
+for your fleet.
+
 ## Ask the docs
 
 Ask *"How do I connect a fleet over Tailscale?"* or any other "how do I…"
@@ -93,6 +110,10 @@ It does this with three tools:
 | `describe_api_operation` | Shows one operation's parameters, request body and response |
 | `call_api` | Runs one operation as you, in your organization |
 
+For operations whose schema requires an `Idempotency-Key` header, pass
+`idempotency_key` to `call_api`. Use a unique key for each new attempt and
+reuse it if you repeat the same request.
+
 What you get back is what the API returns for your role. Credentials, keys,
 certificates and other secrets are masked before the assistant sees them,
 and very large results are shortened, with a hint on how to narrow them
@@ -104,14 +125,8 @@ An operation that changes something runs only after the assistant shows you
 what it will do and you agree. Automated alert investigations never change
 anything.
 
-{: .note }
-These tools are for MCP clients. The assistant in the console does not use
-them yet.
-
-{: .note }
-For now, MCP reads only: your organization can list, inspect and validate,
-but not create or change resources through `call_api`. Creating a Kafka
-cluster with `create_kafka_cluster` works as before.
+The console assistant loads its onboarding tools when you ask for a setup
+checklist or guided fleet setup.
 
 ### Which operations are available
 
