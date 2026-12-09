@@ -21,6 +21,8 @@ workload on them (Kafka, Flink and ClickHouse).
 - **Upgrade**: move a workload to a newer **Version**, now or in a
   [scheduled operation]({{ site.baseurl }}/operations/scheduled-operations/).
 - **Delete**: remove a workload and everything Streamtime installed for it.
+  When a delete cannot finish, an administrator can
+  [remove the stuck resource]({{ site.baseurl }}/operations/remove-stuck-resource/).
 
 ![Cluster Management]({{ site.baseurl }}/assets/images/cfk/cluster-detail.png)
 

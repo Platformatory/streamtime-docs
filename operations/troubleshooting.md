@@ -23,4 +23,8 @@ Streamtime provides tools and processes to help you troubleshoot issues in your 
 ![AI Health Agent logs]({{site.baseurl}}/assets/images/troubleshooting/agent-logs.jpeg)
 ---
 
+A resource that stays in **Error** or **Deleting** because its delete cannot finish can be
+removed by an administrator: see
+[Removing a resource stuck in Error or Deleting]({{ site.baseurl }}/operations/remove-stuck-resource/).
+
 Use these tools in the Streamtime UI to quickly identify, analyze, and resolve issues in your infrastructure and Kafka workloads.
