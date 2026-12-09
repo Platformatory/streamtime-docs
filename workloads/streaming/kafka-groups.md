@@ -122,7 +122,14 @@ defer resp.Body.Close()
 {% capture api %}{% include code-tabs.html id="browse-groups-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet.
+```bash
+# One page of groups, filtered by name, state (stable, rebalancing, empty, dead) or type
+streamtime kafka groups list <cluster> --search orders --state empty
+# The groups reading one topic
+streamtime kafka groups list <cluster> --topic orders
+# One group: its members, and its offsets and lag per partition
+streamtime kafka groups get <cluster> <group>
+```
 {% endcapture %}
 
 {% capture mcp %}
@@ -269,7 +276,20 @@ defer resp.Body.Close()
 {% capture api %}{% include code-tabs.html id="reset-offsets-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet.
+```bash
+# Preview only: changes nothing, and needs only view access
+streamtime kafka groups reset-offsets <cluster> <group> --to earliest --topic orders --dry-run
+# Preview, ask, then apply exactly what was previewed
+streamtime kafka groups reset-offsets <cluster> <group> --to timestamp \
+  --timestamp 2026-12-01T09:00:00Z --topic orders
+# One topic's partitions 0 and 1 to offset 1200 (--offset and --partition need exactly one --topic)
+streamtime kafka groups reset-offsets <cluster> <group> --to offset --offset 1200 \
+  --topic orders --partition 0 --partition 1
+```
+`--yes` skips the question, not the preview. A group with members is refused before
+any change is sent. If only some partitions were written, the command lists the ones
+that weren't and exits with a non-zero status. If the offsets moved since the preview,
+run the command again.
 {% endcapture %}
 
 {% capture mcp %}
@@ -332,7 +352,9 @@ defer resp.Body.Close()
 {% capture api %}{% include code-tabs.html id="delete-group-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
 
 {% capture cli %}
-Not available in the CLI yet.
+```bash
+streamtime kafka groups delete <cluster> <group>          # asks first; --yes skips the question
+```
 {% endcapture %}
 
 {% capture mcp %}
