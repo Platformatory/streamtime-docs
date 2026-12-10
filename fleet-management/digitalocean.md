@@ -53,4 +53,4 @@ need. You register the account once, then create fleets on it.
 {% capture credentials %}{"digitalocean_token": "<api-token>"}{% endcapture %}
 {% capture placement %}{"account": "<cloud-account>", "region": "nyc3"}{% endcapture %}
 {% capture advanced %}{"do_vpc_cidr": "10.3.0.0/16"}{% endcapture %}
-{% include fleet-tasks.md provider="digitalocean" name="DigitalOcean" id="do" fleet="events-nyc" credentials=credentials placement=placement advanced=advanced shots="digitalocean" sdk_account_gap="1815" %}
+{% include fleet-tasks.md provider="digitalocean" name="DigitalOcean" id="do" fleet="events-nyc" credentials=credentials placement=placement advanced=advanced shots="digitalocean" %}

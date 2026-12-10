@@ -23,8 +23,8 @@ it in your secret manager straight away.
 ## API key roles
 
 Give each key the least it needs. A key has one of these roles:
-**Agent** (the least privileged), **MCP Agent** (required to connect an
-MCP client), **Cluster Administrator**, **Infrastructure Administrator**,
+**Agent** (the least privileged), **MCP Agent** (read-only access for an
+MCP client; an **Administrator** key can connect one too), **Cluster Administrator**, **Infrastructure Administrator**,
 **Billing Administrator** or **Administrator** (everything in the
 organization). The roles are the same ones people have; see
 [User Management]({{ site.baseurl }}/getting-started/user-management/).

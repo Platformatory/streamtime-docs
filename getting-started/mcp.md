@@ -16,8 +16,8 @@ what your role can see in your organization, and nothing else.
 
 The MCP server is part of the API, at
 `https://api.example.com/organizations/<org>/mcp/` (HTTP transport). Sign
-in with an API key that has the **MCP Agent** role, or with your own
-sign-in token:
+in with an API key from that organization that has the **MCP Agent** or
+**Administrator** role, or with your own sign-in token:
 
 ```json
 {
@@ -31,7 +31,10 @@ sign-in token:
 ```
 
 An API key's role decides what the assistant may do; with a sign-in token,
-your own role does. See [API keys and OAuth clients]({{ site.baseurl }}/getting-started/api-keys/).
+your own role does. An **MCP Agent** key can read but not create or change
+resources; an **Administrator** key can do everything an administrator can in
+the organization. Use an MCP Agent key unless the assistant must make changes.
+Keys with other roles, and keys limited to a single resource, cannot connect. See [API keys and OAuth clients]({{ site.baseurl }}/getting-started/api-keys/).
 
 ## Getting started
 

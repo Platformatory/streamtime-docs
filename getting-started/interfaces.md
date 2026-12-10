@@ -18,7 +18,7 @@ in one shows up in all the others.
 | **API** (HTTP) | Scripts and integrations | A sign-in token, or an API key |
 | **SDKs** (Python, TypeScript) | Applications | A sign-in token, or an API key |
 | **CLI** (`streamtime`) | People in a terminal, and CI | `streamtime login`, or an API key |
-| **MCP** | AI assistants and agents | An API key with the **MCP Agent** role, or a sign-in token |
+| **MCP** | AI assistants and agents | An API key with the **MCP Agent** or **Administrator** role, or a sign-in token |
 | **Terraform** | Infrastructure as code | An API key, or your CLI login |
 
 Every task page in these docs shows the task in each interface, in tabs.
@@ -100,7 +100,8 @@ In CI, skip both: set `STREAMTIME_API_KEY`, `STREAMTIME_ORG` and
 
 The MCP server is part of the API, at
 `https://api.example.com/organizations/<org>/mcp/` (HTTP transport). Point
-your MCP client at it with an API key that has the **MCP Agent** role:
+your MCP client at it with an API key that has the **MCP Agent** role (or
+**Administrator**, when the assistant must make changes):
 
 ```json
 {

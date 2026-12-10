@@ -47,4 +47,4 @@ once, then create fleets on it.
 {% capture credentials %}{"civo_api_token": "<api-token>"}{% endcapture %}
 {% capture placement %}{"account": "<cloud-account>", "region": "NYC1"}{% endcapture %}
 {% capture advanced %}{}{% endcapture %}
-{% include fleet-tasks.md provider="civo" name="Civo" id="civo" fleet="metrics-nyc" credentials=credentials placement=placement advanced=advanced shots="civo" sdk_account_gap="1815" %}
+{% include fleet-tasks.md provider="civo" name="Civo" id="civo" fleet="metrics-nyc" credentials=credentials placement=placement advanced=advanced shots="civo" %}
