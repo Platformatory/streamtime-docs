@@ -387,7 +387,8 @@ place it the same way. The change is refused when:
   booking doesn't count against it when it stays on its workspace);
 - the budget is lower than the Flink Units the project's jobs already use;
 - the project still has jobs on its current workspace, when you move it.
-  Delete them or redeploy them to the new workspace first.
+  To run a deployed project in another workspace, use
+  [Move project](#move-a-project-to-another-job-workspace) instead.
 
 The reason is shown as written, and nothing changes.
 
@@ -466,6 +467,114 @@ resource and apply. See
 [streamtime_flink_project]({{ site.baseurl }}/terraform/flink-project/).
 {% endcapture %}
 {% include tabs.html id="flink-project-placement" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
+
+## Move a project to another Job Workspace
+
+**Move project** runs the version a project deploys now in another Job
+Workspace. You don't choose a version: the project keeps the one it runs.
+Cluster Administrators and Project Owners can move a project.
+
+A move:
+
+1. reserves the project's Flink Units in the new workspace at once, so no
+   other project takes the room;
+2. starts the project's job in the new workspace;
+3. once that job runs, deletes the old job.
+
+If the job doesn't start in the new workspace, it is removed and the project
+keeps running where it was. Running state is not carried over: the job starts
+fresh in the new workspace.
+
+A project that hasn't deployed anything yet moves at once. The move is
+refused, and nothing changes, when:
+
+- the new workspace has fewer free Flink Units than the project asks for;
+- the project runs other jobs besides the one it deploys to (delete them
+  first);
+- the job is still being deployed, or the project is already moving;
+- the new workspace already has a job with the same name.
+
+While a project moves, its version can't be changed and it can't be moved
+again.
+
+{% capture ui %}
+1. In the sidebar, open **Flink projects** and select the project.
+2. Select **Move project**.
+3. Choose the **Job Workspace**. Each one shows its free room.
+4. Keep **Flink Units**, or set how many the project books in the new
+   workspace.
+5. Select **Move**. The project's page shows the move until it finishes.
+{% endcapture %}
+{% capture curl %}
+```bash
+curl -X POST "$API/flink-projects/etl/move/" \
+  -H "Authorization: Bearer $STREAMTIME_TOKEN" -H "Content-Type: application/json" \
+  -d '{"cluster": "<job-workspace>"}'
+```
+
+The call returns `202` with the operation that moves the project
+(`200`, and no operation, for a project with nothing deployed):
+
+```json
+{"project": "etl", "from_cluster": "analytics", "to_cluster": "<job-workspace>",
+ "flink_unit_budget": 6, "job": "etl-job", "workflow_id": "..."}
+```
+
+Follow the move until `in_progress` is `false`, then read HEAD to see where
+the project runs:
+
+```bash
+curl "$API/flink-projects/etl/move/" -H "Authorization: Bearer $STREAMTIME_TOKEN"
+```
+{% endcapture %}
+{% capture python %}
+```python
+from streamtime_sdk.api.flink_projects import flink_projects_move_create, flink_projects_move_retrieve
+from streamtime_sdk.models import FlinkProjectMoveRequest
+
+flink_projects_move_create.sync(
+    ORG, "etl", client=client, body=FlinkProjectMoveRequest(cluster="<job-workspace>"),
+)
+move = flink_projects_move_retrieve.sync(ORG, "etl", client=client)
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+import { flinkProjectsMoveCreate, flinkProjectsMoveRetrieve } from "./client";
+
+await flinkProjectsMoveCreate({
+  path: { org_identifier: org, identifier: "etl" },
+  body: { cluster: "<job-workspace>" },
+});
+const move = await flinkProjectsMoveRetrieve({ path: { org_identifier: org, identifier: "etl" } });
+```
+{% endcapture %}
+{% capture go %}
+```go
+resp, err := call("POST", "/flink-projects/etl/move/", map[string]any{"cluster": "<job-workspace>"})
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+// 202 once the move started; 400, 404 or 409 carry the reason under "error"
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="flink-project-move-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+{% capture cli %}
+```bash
+streamtime flink-project move etl --to <job-workspace> --wait
+```
+
+Add `--flink-units N` to book another number of Flink Units in the new
+workspace.
+{% endcapture %}
+{% capture mcp %}
+Not available in MCP.
+{% endcapture %}
+{% capture terraform %}
+Not managed by Terraform: a move is an action, not a setting.
+{% endcapture %}
+{% include tabs.html id="flink-project-move" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
 
 ## Run a version
 
