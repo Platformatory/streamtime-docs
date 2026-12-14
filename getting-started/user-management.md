@@ -76,7 +76,10 @@ their account at your identity provider: set them up there first.
 1. Go to **Settings → Team Members** and invite a member.
 2. Enter their **Email** and **Select Role**: **Administrator**,
    **Billing Administrator**, **Cluster Administrator**, **Infrastructure
-   Administrator** or **Project Owner**.
+   Administrator** or **Project Owner**. For Flink, a Cluster Administrator
+   runs the Job Workspaces and decides where projects run; a Project Owner
+   creates projects and decides what they run. See
+   [Who can do what]({{ site.baseurl }}/workloads/stream-processing/flink-projects/#who-can-do-what).
 3. With Streamtime identity as the sign-in, also set a **Password**; they
    sign in with this email and password.
 4. Save. **Update Member Role** changes a role later; removing a member

@@ -25,6 +25,36 @@ and moves it forward or back when you choose.
   version, newer or older than the current one.
 - A **CI key** lets your pipeline add versions. It is shown once.
 
+## Who can do what
+
+Operators decide where a project runs; the project's owners decide what
+runs.
+
+| Action | Administrator | Project Owner | Cluster Administrator | Project CI key |
+|---|---|---|---|---|
+| See projects, versions, HEAD, deployments and the store connection | Yes | Yes | Yes | Versions and HEAD |
+| Create, change or delete a project | Yes | Yes | No | No |
+| Create or replace the CI key | Yes | Yes | No | No |
+| Register, upload or delete a version | Yes | Yes | No | Register and upload |
+| Set HEAD (deploy a version) | Yes | Yes | No | Yes |
+| Run a project version as a job or Single-Job Cluster | Yes | Yes | No | No |
+| Connect, change or remove the artifact store | Yes | Yes | No | No |
+| Move a project to another Job Workspace | Yes | Yes | Yes | No |
+
+A Cluster Administrator can still run a JAR or ZIP directly as a job, and
+change other settings, such as Flink Units, of a job that already runs a
+version. An API key acts with its role's rights. A refused request answers
+`403` with who can do it instead, for example "Ask a Project Owner of the
+project to deploy it, or upload the JAR or ZIP directly instead of choosing
+a project version." The console hides the actions a role cannot use.
+
+**Changed:** until this release a Cluster Administrator could also create
+and change projects, register and delete versions, set HEAD, rotate the CI
+key and set the store connection. Those rights now belong to Project Owners;
+the change applies when Streamtime restarts after the upgrade. Automation
+that used a Cluster Administrator login or API key for them needs a Project
+Owner key, or the project's CI key for releases and HEAD.
+
 {% include api-setup.md id="flink-projects" %}
 
 ## Create a project
@@ -220,7 +250,7 @@ build you have already pushed to your artifact store:
 1. Connect the project to your store (see above). Until then **Register
    release** is disabled.
 2. On the project's **Versions** tab, select **Register release**.
-   Administrators, Cluster Administrators and Project Owners see it.
+   Administrators and Project Owners see it.
 3. Enter the **Version** (the next one is filled in), the **Location** of
    the file in your store, and its **Digest**: run `sha256sum <file>` on
    the file you pushed. This is the digest of the file, not the registry's
