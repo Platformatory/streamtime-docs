@@ -32,7 +32,7 @@ runs.
 
 | Action | Administrator | Project Owner | Cluster Administrator | Project CI key |
 |---|---|---|---|---|
-| See projects, versions, HEAD, deployments and the store connection | Yes | Yes | Yes | Versions and HEAD |
+| See projects, versions, HEAD, deployments and the store connection | All | [Their own](#who-owns-a-project) | All | Versions and HEAD |
 | Create, change or delete a project | Yes | Yes | No | No |
 | Create or replace the CI key | Yes | Yes | No | No |
 | Register, upload or delete a version | Yes | Yes | No | Register and upload |
@@ -48,6 +48,9 @@ version. An API key acts with its role's rights. A refused request answers
 project to deploy it, or upload the JAR or ZIP directly instead of choosing
 a project version." The console hides the actions a role cannot use.
 
+Everything a Project Owner can do in this table applies to the projects
+they own.
+
 **Changed:** until this release a Cluster Administrator could also create
 and change projects, register and delete versions, set HEAD, rotate the CI
 key and set the store connection. Those rights now belong to Project Owners;
@@ -56,6 +59,99 @@ that used a Cluster Administrator login or API key for them needs a Project
 Owner key, or the project's CI key for releases and HEAD.
 
 {% include api-setup.md id="flink-projects" %}
+
+## Who owns a project
+
+A project has one or more owners. A Project Owner sees and changes only
+the projects they own: another owner's project is not listed, and opening
+it says it was not found. Administrators, Cluster Administrators, MCP
+Agent keys and a project's CI key are not limited by ownership. A Job
+Workspace's capacity shows its totals to everyone, and names only your own
+projects if you are a Project Owner.
+
+- Whoever creates a project owns it. A project created with an API key has
+  no owner until an Administrator adds one.
+- An Administrator or a current owner can change the owners. An owner must
+  be a Project Owner or an Administrator in the organization.
+- Only an Administrator can leave a project without an owner.
+
+{% capture ui %}
+1. Open **Flink projects** and select the project.
+2. Under **Owners**, enter an email in **Owner email** and choose **Add
+   owner**.
+3. To remove an owner, choose the cross next to their email and confirm.
+{% endcapture %}
+
+{% capture curl %}
+```bash
+curl "$API/flink-projects/etl/owners/" -H "Authorization: Bearer $STREAMTIME_TOKEN"
+
+# The list you send replaces the current one.
+curl -X PUT "$API/flink-projects/etl/owners/" \
+  -H "Authorization: Bearer $STREAMTIME_TOKEN" -H "Content-Type: application/json" \
+  -d '{"owners": ["alice@example.com", "bob@example.com"]}'
+```
+{% endcapture %}
+{% capture python %}
+```python
+from streamtime_sdk.api.flink_projects import (
+    flink_projects_owners_retrieve,
+    flink_projects_owners_update,
+)
+from streamtime_sdk.models import FlinkProjectOwners
+
+flink_projects_owners_retrieve.sync(ORG, "etl", client=client)
+flink_projects_owners_update.sync(
+    ORG, "etl", client=client,
+    body=FlinkProjectOwners(owners=["alice@example.com", "bob@example.com"]),
+)
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+import { flinkProjectsOwnersRetrieve, flinkProjectsOwnersUpdate } from "./client";
+
+await flinkProjectsOwnersRetrieve({ path: { org_identifier: org, identifier: "etl" } });
+await flinkProjectsOwnersUpdate({
+  path: { org_identifier: org, identifier: "etl" },
+  body: { owners: ["alice@example.com", "bob@example.com"] },
+});
+```
+{% endcapture %}
+{% capture go %}
+```go
+resp, err := call("PUT", "/flink-projects/etl/owners/", map[string]any{
+    "owners": []string{"alice@example.com", "bob@example.com"},
+})
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="flink-project-owners-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+
+{% capture cli %}
+```bash
+streamtime flink-project owners list etl
+streamtime flink-project owners set etl --owner alice@example.com --owner bob@example.com
+```
+{% endcapture %}
+
+{% capture mcp %}
+Not available in MCP.
+{% endcapture %}
+
+{% capture terraform %}
+Terraform doesn't manage owners.
+{% endcapture %}
+
+{% include tabs.html id="flink-project-owners" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
+
+**Changed:** until this release every Project Owner could see and change
+every project. When Streamtime restarts after the upgrade, each project is
+owned by the person who created it. A Project Owner who worked on someone
+else's project needs to be added as an owner.
 
 ## Create a project
 
