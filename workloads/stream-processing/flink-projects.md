@@ -69,6 +69,13 @@ Agent keys and a project's CI key are not limited by ownership. A Job
 Workspace's capacity shows its totals to everyone, and names only your own
 projects if you are a Project Owner.
 
+The same limit applies to jobs. A Project Owner sees and changes only jobs
+that run a version of a project they own, creates a job only from such a
+version, and points HEAD only at such a job. A job that belongs to no
+project, such as a JAR or ZIP given directly or a SQL statement, is for
+Administrators and Cluster Administrators: a Project Owner does not see it,
+and submitting one is refused.
+
 - Whoever creates a project owns it. A project created with an API key has
   no owner until an Administrator adds one.
 - An Administrator or a current owner can change the owners. An owner must
@@ -151,7 +158,16 @@ Terraform doesn't manage owners.
 **Changed:** until this release every Project Owner could see and change
 every project. When Streamtime restarts after the upgrade, each project is
 owned by the person who created it. A Project Owner who worked on someone
-else's project needs to be added as an owner.
+else's project needs to be added as an owner. A Project Owner who ran a
+JAR, ZIP or statement directly asks a Cluster Administrator to manage that
+job, or releases it from a project.
+
+For a Project Owner, a project's first **Set HEAD** can use only a job that
+runs a version of a project they own. With the project's CI key, it can use
+only a job that already runs a version of that project. With no such job yet,
+choose **Deploy to a new job** on a version. The same applies after the first
+deployment: if the job now runs something else, **Set HEAD** is refused until
+an Administrator puts it back.
 
 ## Create a project
 
