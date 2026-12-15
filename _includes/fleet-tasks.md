@@ -392,7 +392,9 @@ the record from Streamtime and leaves the cloud network in place.
    the fleet runs (Streaming, Stream Processing, Analytics) and how much
    capacity each gets; only the services those workloads need are installed.
    On a Shared cloud fleet, Streaming capacity must be at least Max Tenants:
-   every tenant uses at least 1 Kafka unit.
+   every tenant uses at least 1 Kafka unit. Stream Processing capacity must
+   fit the smallest Flink cluster: 1 Flink unit plus the unit its JobManager
+   uses, so at least 2 Flink units on default sizes.
    Optionally turn on **Enable autoscale for workload node pool** and
    **Enable AI**, and pick accounts under **How should this fleet be
    monitored?**
