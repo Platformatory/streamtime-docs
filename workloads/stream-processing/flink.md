@@ -481,6 +481,9 @@ See [streamtime_flink]({{ site.baseurl }}/terraform/flink/) and
 Every project books a **Flink Unit budget** from its Job Workspace, and the
 workspace's **Max Flink Units** is the pool those budgets come from. A new or
 resized project is refused when its budget is more than the free Flink Units.
+A budget is reserved for its project even while the project's jobs do not use
+it: a job with no project, or from a project without a budget, can only take
+Flink Units that no project has booked.
 The workspace reports its capacity: the pool, how many Flink Units projects
 have booked, how many are free, and for each project its booking and how much
 of it the project's jobs use. Only a Job Workspace has capacity. A project also
