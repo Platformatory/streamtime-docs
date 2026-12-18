@@ -235,7 +235,8 @@ To manage an existing fleet, import it by identifier:
 ## Connect the cluster
 
 Install the Agent on your cluster. Streamtime then sets up the fleet
-("bootstraps" it) with the services its workloads need.
+("bootstraps" it) with the services its workloads need. You need the
+**Administrator** or **Infrastructure Administrator** role.
 
 {% capture ui %}
 1. Open the fleet and select **Agent Management**.

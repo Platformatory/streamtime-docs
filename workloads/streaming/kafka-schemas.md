@@ -14,7 +14,7 @@ registry, each subject's versions and each schema, and lets you manage them:
 
 | Task | Who can do it |
 |---|---|
-| Open **Schemas** and browse subjects, versions and schemas | Administrators, Infrastructure Administrators and Cluster Administrators |
+| Open **Schemas** and browse subjects, versions and schemas | Administrators and Cluster Administrators |
 | Register a schema, check compatibility | Administrators and Cluster Administrators |
 | Set or clear a subject's compatibility level | Administrators and Cluster Administrators |
 | Delete a version or a subject, and remove it permanently | Administrators and Cluster Administrators |

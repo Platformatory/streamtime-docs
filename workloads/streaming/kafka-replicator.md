@@ -22,6 +22,9 @@ migrations, or to bring data closer to its readers.
 - **Lag alerts**: an alert fires when replication falls behind by a
   threshold you set, in messages, bytes or seconds.
 
+Each replicator is billed on its own, by its provider: see
+[Kafka Replicator billing]({{ site.baseurl }}/about/billing/kafka-replicator/).
+
 ## Settings
 
 - **Basic Configuration**: **Identifier**, **Provider** (MirrorMaker2 or

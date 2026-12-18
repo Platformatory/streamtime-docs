@@ -774,7 +774,8 @@ changes to a fleet's placement or advanced settings yet: they are saved,
 but the update operation fails. To change them, create a new fleet.
 
 The Agent is the Streamtime component that runs inside the fleet. Update it
-to a new version from **Agent Management**.
+to a new version from **Agent Management**. You need the **Administrator** or
+**Infrastructure Administrator** role.
 
 {% capture ui %}
 1. Open the fleet and select **Agent Management**.
