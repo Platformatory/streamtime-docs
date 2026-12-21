@@ -155,7 +155,7 @@ many machines the topology needs. `ssh_port` defaults to 22. Poll
 import uuid
 from pathlib import Path
 
-from streamtime_sdk.api.fleet import organizations_fleet_reconcile_create
+from streamtime_sdk.api.fleets import organizations_fleet_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 def host(name, address):
@@ -327,8 +327,7 @@ curl -s -X POST "$API/fleet/cp-dev/status/" -H "Authorization: Bearer $STREAMTIM
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.fleet import organizations_fleet_retrieve
-from streamtime_sdk.api.fleet_metrics import organizations_fleet_status_create
+from streamtime_sdk.api.fleets import organizations_fleet_retrieve, organizations_fleet_status_create
 
 fleet = organizations_fleet_retrieve.sync(ORG, "cp-dev", client=client)
 print(fleet.status)
@@ -431,7 +430,7 @@ The fleet shows **Updating**, then **Healthy** again.
 import uuid
 from pathlib import Path
 
-from streamtime_sdk.api.fleet import (
+from streamtime_sdk.api.fleets import (
     organizations_fleet_reconcile_create,
     organizations_fleet_retrieve,
 )

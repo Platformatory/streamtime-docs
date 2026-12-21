@@ -5,7 +5,7 @@
   any extra tasks (jobs, connectors), as captured sections.
 
     {% include workload-tasks.md name="ClickHouse" id="ch" res="events" path="clickhouses"
-         py_mod="click_house" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses"
+         py_mod="click_house_clusters" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses"
          menu="ClickHouse" cli="clickhouse" create_section=create_section %}
 
   Params:

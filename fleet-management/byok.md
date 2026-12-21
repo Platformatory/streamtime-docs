@@ -119,7 +119,7 @@ installed until you connect the cluster.
 ```python
 import uuid
 
-from streamtime_sdk.api.fleet import organizations_fleet_reconcile_create
+from streamtime_sdk.api.fleets import organizations_fleet_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 resp = client.get_httpx_client().post(
@@ -312,8 +312,7 @@ running). Follow progress with `GET $API/fleet/edge-lab/agent/`: its
 ```python
 import base64
 
-from streamtime_sdk.api.agent import get_agent_connection
-from streamtime_sdk.api.fleet_tasks import dispatch_agent_task
+from streamtime_sdk.api.agent import get_agent_connection, dispatch_agent_task
 from streamtime_sdk.models import DispatchAgentTaskWorkflowType
 
 with open("kubeconfig", "rb") as fh:

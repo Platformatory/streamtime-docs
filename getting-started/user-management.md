@@ -99,7 +99,7 @@ identity.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.organizations import organizations_members_invite_create
+from streamtime_sdk.api.members import organizations_members_invite_create
 from streamtime_sdk.models import OrganizationMemberInviteRequest
 
 organizations_members_invite_create.sync(

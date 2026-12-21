@@ -120,7 +120,7 @@ HTTP or Go example.
 {% else %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.bootstrap_providers import organizations_bootstrap_providers_create
+from streamtime_sdk.api.cloud_accounts import organizations_bootstrap_providers_create
 from streamtime_sdk.models import OrganizationsBootstrapProvidersCreateBody
 
 account = organizations_bootstrap_providers_create.sync(
@@ -471,7 +471,7 @@ the fleet with the SDK's HTTP client, then start provisioning:
 ```python
 import uuid
 
-from streamtime_sdk.api.fleet import (
+from streamtime_sdk.api.fleets import (
     organizations_fleet_reconcile_create,
     organizations_fleet_retrieve,
 )
@@ -691,8 +691,7 @@ without collecting a new one. The Agent's `status` reads
 {% capture python %}
 ```python
 from streamtime_sdk.api.agent import get_agent_connection
-from streamtime_sdk.api.fleet import organizations_fleet_retrieve
-from streamtime_sdk.api.fleet_metrics import organizations_fleet_status_create
+from streamtime_sdk.api.fleets import organizations_fleet_retrieve, organizations_fleet_status_create
 
 fleet = organizations_fleet_retrieve.sync(ORG, "{{ f }}", client=client)
 print(fleet.status, fleet.reconciliation_state)
@@ -817,8 +816,8 @@ returns `201` with the operation it started. Follow it with
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.fleet import organizations_fleet_partial_update
-from streamtime_sdk.api.fleet_tasks import dispatch_agent_task
+from streamtime_sdk.api.fleets import organizations_fleet_partial_update
+from streamtime_sdk.api.agent import dispatch_agent_task
 from streamtime_sdk.models import DispatchAgentTaskWorkflowType, PatchedFleet
 
 organizations_fleet_partial_update.sync(
@@ -952,7 +951,7 @@ the fleet is gone.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.fleet import organizations_fleet_destroy
+from streamtime_sdk.api.fleets import organizations_fleet_destroy
 
 resp = organizations_fleet_destroy.sync_detailed(ORG, "{{ f }}", client=client)
 print(resp.status_code)  # 202; 403 or 409 while workloads remain
@@ -1027,7 +1026,7 @@ Returns `204`.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.bootstrap_providers import organizations_bootstrap_providers_destroy
+from streamtime_sdk.api.cloud_accounts import organizations_bootstrap_providers_destroy
 
 resp = organizations_bootstrap_providers_destroy.sync_detailed(
     ORG, "<cloud-account>", client=client

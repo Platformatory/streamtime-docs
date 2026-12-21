@@ -118,7 +118,7 @@ A successful hard delete returns `200` with what may remain:
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka import organizations_kafka_destroy
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_destroy
 from streamtime_sdk.models import ForceDeleteResult
 
 result = organizations_kafka_destroy.sync(

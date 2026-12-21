@@ -73,9 +73,7 @@ fields each one takes:
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.observability_providers import (
-    organizations_observability_providers_create,
-)
+from streamtime_sdk.api.observability_providers import organizations_observability_providers_create
 from streamtime_sdk.models import ObservabilityProvider
 
 organizations_observability_providers_create.sync(

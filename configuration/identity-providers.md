@@ -75,7 +75,7 @@ leave `client_secret` out to keep the saved secret.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.o_auth_providers import organizations_oauth_providers_create
+from streamtime_sdk.api.identity_providers import organizations_oauth_providers_create
 from streamtime_sdk.models import OAuthProvider
 
 organizations_oauth_providers_create.sync(

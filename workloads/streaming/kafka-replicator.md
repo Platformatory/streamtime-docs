@@ -101,7 +101,7 @@ instead of the `…_kafka_id`. `replication_mode` is `active-passive` or
 ```python
 import uuid
 
-from streamtime_sdk.api.kafka_replicator import organizations_kafka_replicator_reconcile_create
+from streamtime_sdk.api.kafka_replicators import organizations_kafka_replicator_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 resp = client.get_httpx_client().post(
@@ -241,7 +241,7 @@ tab, and the lag alert fires when it passes the threshold.
 {% endcapture %}
 {% capture update_body %}{"topic_whitelist": "orders.*,payments.*", "lag_alert_threshold": 5000}{% endcapture %}
 
-{% include workload-tasks.md name="Kafka Replicator" id="replicator" res="orders-dr" path="kafka-replicator" py_mod="kafka_replicators" py_mod_reconcile="kafka_replicator" py_fn="organizations_kafka_replicator" ts_fn="organizationsKafkaReplicator" menu="Replicators" cli="kafka-replicator" cli_reconcile="yes" update_body=update_body update_note=update_note create_section=create_section shots="kafka-replicator" %}
+{% include workload-tasks.md name="Kafka Replicator" id="replicator" res="orders-dr" path="kafka-replicator" py_mod="kafka_replicators" py_fn="organizations_kafka_replicator" ts_fn="organizationsKafkaReplicator" menu="Replicators" cli="kafka-replicator" cli_reconcile="yes" update_body=update_body update_note=update_note create_section=create_section shots="kafka-replicator" %}
 
 ---
 
@@ -312,7 +312,7 @@ try again.
 ```python
 # One module per operation: organizations_kafka_replicator_restart_failed_tasks,
 # _restart_workers, _pause, _stop and _resume.
-from streamtime_sdk.api.kafka_replicator import organizations_kafka_replicator_pause
+from streamtime_sdk.api.kafka_replicators import organizations_kafka_replicator_pause
 
 resp = organizations_kafka_replicator_pause.sync_detailed(ORG, "orders-dr", client=client)
 assert resp.status_code == 202  # resp.parsed.current_operation == "pause"

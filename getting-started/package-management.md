@@ -99,7 +99,7 @@ repository doesn't sync its versions: sync packages afterwards.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.repositories import (
+from streamtime_sdk.api.helm_repositories import (
     organizations_helm_repositories_create,
     organizations_tracked_repositories_create,
 )

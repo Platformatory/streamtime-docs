@@ -84,7 +84,7 @@ curl -X POST "$API/base-domains/" \
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.base_domains import organizations_base_domains_create
+from streamtime_sdk.api.domains_and_dns import organizations_base_domains_create
 from streamtime_sdk.models import BaseDomain
 
 organizations_base_domains_create.sync(

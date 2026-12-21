@@ -68,7 +68,7 @@ problem with an uploaded certificate.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.settings import settings_builtin_certificate_update
+from streamtime_sdk.api.certificates import settings_builtin_certificate_update
 from streamtime_sdk.models import BuiltinCertificateSettingWrite
 
 settings_builtin_certificate_update.sync(

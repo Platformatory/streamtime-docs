@@ -69,6 +69,32 @@ Fleets must reach two Streamtime addresses:
 Leave both empty when fleets reach Streamtime directly, for example a kind
 cluster on the same Docker network.
 
+The registry address is checked over HTTPS with certificate verification
+(public CAs plus Streamtime's gateway trust bundle), with hostname
+verification on. A self-signed or privately signed certificate fails the
+check and is reported as a certificate error; it is never silently
+downgraded to an unencrypted connection. Use a certificate your server
+trusts, or the registry's plain-HTTP endpoint if it serves one. The
+orchestrator address is checked with a plain TCP connection.
+
+### Trusting a private CA
+
+The Vault and OIDC setup forms accept an optional CA bundle. Both are kept:
+Vault stores it as `vault_ca_bundle` and verifies later Vault connections
+against it; OIDC stores it on the identity provider record.
+
+- **Compose** sets `REQUESTS_CA_BUNDLE` (system bundle) for the API, worker,
+  agent and CLI containers, but not `SSL_CERT_FILE`. Requests-based clients
+  read `REQUESTS_CA_BUNDLE`; `httpx` clients (setup, registry probe) read
+  `SSL_CERT_FILE`, then `SSL_CERT_DIR`. Both variables replace the default
+  store, so point them at a bundle that also contains the public roots.
+- **Helm** installs have no supported way to mount a CA file or set those
+  variables today, so clients that have no CA of their own (the registry
+  check, for example) can only use the default trust store.
+- **Keycloak** (compose bootstrap container) reads `KEYCLOAK_VERIFY_TLS`,
+  on by default; the local compose file sets it to `false` for local
+  development only.
+
 {% include api-setup.md id="connectivity" %}
 
 ## Set up the connection
@@ -113,7 +139,7 @@ with `GET $API/tunnel-config/`; the secret is never returned.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.tunnel_configuration import organizations_tunnel_config_update
+from streamtime_sdk.api.tunnels import organizations_tunnel_config_update
 from streamtime_sdk.models import TunnelConfigWrite
 
 organizations_tunnel_config_update.sync(

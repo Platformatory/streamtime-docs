@@ -162,9 +162,7 @@ one entry per check under `checks`, and `field_errors`.
 {% capture python %}
 ```python
 from streamtime_sdk import AuthenticatedClient
-from streamtime_sdk.api.tunnel_configuration import (
-    organizations_tunnel_config_tailscale_validate_create as validate,
-)
+from streamtime_sdk.api.tunnels import organizations_tunnel_config_tailscale_validate_create as validate
 from streamtime_sdk.models import TailscaleSettingsWrite
 
 client = AuthenticatedClient(base_url="https://api.example.com", token="<token>")

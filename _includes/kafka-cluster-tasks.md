@@ -123,7 +123,7 @@ the cluster with the SDK's HTTP client, then start provisioning:
 ```python
 import uuid
 
-from streamtime_sdk.api.kafka import (
+from streamtime_sdk.api.kafka_clusters import (
     organizations_kafka_reconcile_create,
     organizations_kafka_retrieve,
 )
@@ -308,8 +308,7 @@ curl -X POST "$API/kafka/{{ c }}/credentials/" \
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka import organizations_kafka_retrieve
-from streamtime_sdk.api.kafka_monitoring import organizations_kafka_status_retrieve
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_retrieve, organizations_kafka_status_retrieve
 
 cluster = organizations_kafka_retrieve.sync(ORG, "{{ c }}", client=client)
 print(cluster.status, cluster.spec)
@@ -399,7 +398,7 @@ supported yet, and the operation is recorded as failed.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka import organizations_kafka_partial_update
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_partial_update
 from streamtime_sdk.models import PatchedKafka
 
 # Saves the change; the running cluster is not changed.
@@ -685,8 +684,8 @@ curl -s "$API/kafka/{{ c }}/firing-alerts/"    -H "Authorization: Bearer $STREAM
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka_monitoring import (
-    organizations_kafka_firing_alerts_retrieve,
+from streamtime_sdk.api.alerts import organizations_kafka_firing_alerts_retrieve
+from streamtime_sdk.api.kafka_health_and_monitoring import (
     organizations_kafka_logs_retrieve,
     organizations_kafka_metrics_overview_retrieve,
 )
@@ -772,7 +771,7 @@ while its resources are removed, then `GET $API/kafka/{{ c }}/` returns
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka import organizations_kafka_destroy
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_destroy
 
 organizations_kafka_destroy.sync_detailed(ORG, "{{ c }}", client=client)
 ```

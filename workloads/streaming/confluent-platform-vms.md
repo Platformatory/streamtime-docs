@@ -258,7 +258,7 @@ This cluster type supports only `KAFKA` credentials.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.kafka_monitoring import organizations_kafka_status_retrieve
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_status_retrieve
 
 status = organizations_kafka_status_retrieve.sync_detailed(ORG, "ledger", client=client)
 print(status.content)
@@ -344,7 +344,7 @@ the current `confluent_package_version`. To change the version, use
 ```python
 import uuid
 
-from streamtime_sdk.api.kafka import organizations_kafka_reconcile_create
+from streamtime_sdk.api.kafka_clusters import organizations_kafka_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 resp = client.get_httpx_client().patch(

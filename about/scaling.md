@@ -121,7 +121,7 @@ For each kind of workload the response has `unit`, `total`, `booked`,
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.fleet_workloads import get_fleet_capacity
+from streamtime_sdk.api.fleet_metrics import get_fleet_capacity
 
 capacity = get_fleet_capacity.sync(ORG, "<fleet>", client=client)
 ```

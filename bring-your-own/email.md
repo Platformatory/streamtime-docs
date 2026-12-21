@@ -67,7 +67,7 @@ returned.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.email import (
+from streamtime_sdk.api.smtp import (
     organizations_smtp_config_partial_update,
     organizations_smtp_config_test_create,
 )

@@ -94,7 +94,7 @@ Only `identifier` is required to save a draft; it can be provisioned once
 ```python
 import uuid
 
-from streamtime_sdk.api.click_house import organizations_clickhouses_reconcile_create
+from streamtime_sdk.api.click_house_clusters import organizations_clickhouses_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 resp = client.get_httpx_client().post(
@@ -235,4 +235,4 @@ Remove the `streamtime_clickhouse` block and run `terraform apply`, or run
 Streamtime has removed the cluster.
 {% endcapture %}
 
-{% include workload-tasks.md name="ClickHouse" id="ch" res="events" path="clickhouses" py_mod="click_house" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses" menu="ClickHouse" cli="clickhouse" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note mcp_status=mcp_status create_section=create_section shots="clickhouse" tf_update=tf_update tf_delete=tf_delete %}
+{% include workload-tasks.md name="ClickHouse" id="ch" res="events" path="clickhouses" py_mod="click_house_clusters" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses" menu="ClickHouse" cli="clickhouse" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note mcp_status=mcp_status create_section=create_section shots="clickhouse" tf_update=tf_update tf_delete=tf_delete %}

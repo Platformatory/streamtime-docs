@@ -82,7 +82,7 @@ Returns `201` with the account. For some clouds, such as AWS, Streamtime checks 
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.bootstrap_providers import organizations_bootstrap_providers_create
+from streamtime_sdk.api.cloud_accounts import organizations_bootstrap_providers_create
 from streamtime_sdk.models import OrganizationsBootstrapProvidersCreateBody
 
 account = organizations_bootstrap_providers_create.sync(
@@ -287,7 +287,7 @@ Returns `204`.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.bootstrap_providers import organizations_bootstrap_providers_destroy
+from streamtime_sdk.api.cloud_accounts import organizations_bootstrap_providers_destroy
 
 resp = organizations_bootstrap_providers_destroy.sync_detailed(
     ORG, "aws-prod", client=client

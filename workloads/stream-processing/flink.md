@@ -317,7 +317,7 @@ Add `"fleet": "<fleet>"` to choose the fleet.
 ```python
 import uuid
 
-from streamtime_sdk.api.flink import organizations_flink_reconcile_create
+from streamtime_sdk.api.flink_clusters import organizations_flink_reconcile_create
 from streamtime_sdk.models import ReconcileRequest
 
 resp = client.get_httpx_client().post(
@@ -483,11 +483,16 @@ workspace's **Max Flink Units** is the pool those budgets come from. A new or
 resized project is refused when its budget is more than the free Flink Units.
 A budget is reserved for its project even while the project's jobs do not use
 it: a job with no project, or from a project without a budget, can only take
-Flink Units that no project has booked.
+Flink Units that no project has booked. Those jobs count against the pool too:
+a project cannot book Flink Units that such jobs already use, and the pool
+cannot shrink below the bookings plus those jobs.
 The workspace reports its capacity: the pool, how many Flink Units projects
-have booked, how many are free, and for each project its booking and how much
-of it the project's jobs use. Only a Job Workspace has capacity. A project also
-reports how much of its own budget its jobs use.
+have booked (including a project that is moving away), how many are free to
+book (the largest budget a project can still ask for), how many a job outside
+any booking can take (**available**), and for each project its booking, how
+much of it the project's jobs use, and how many more Flink Units another of its
+jobs can take. Only a Job Workspace has capacity. A project also reports how
+much of its own budget its jobs use.
 
 {% capture ui %}
 1. In the sidebar, select **Flink** and open the Job Workspace.
@@ -502,6 +507,14 @@ Everyone who can open the workspace sees its capacity. When you create or
 edit a project, the **Job Workspace** list shows each workspace's free room,
 for example `analytics: 6 of 10 Flink Units free`.
 
+When you create a job, the form shows how many Flink Units you can give it, for
+example `2 of 4 Flink Units available`, with one line saying why: `2 are booked
+by projects` for a JAR, or `1 is left in project etl's booking` for a version
+of a project with a booking. The size cannot go above that number, and
+**Resize** on a job offers the same room plus the job's own Flink Units.
+Lowering a job's size is always possible. When none are available, ask a
+project owner to lower a budget, or choose another workspace.
+
 {% include screenshot.html dir="flink" file="workspace-capacity.png" alt="Capacity card of a Job Workspace with Pool, Booked and Free Flink Units and a table of project bookings" %}
 {% endcapture %}
 
@@ -515,8 +528,8 @@ The response includes:
 
 ```json
 "capacity": {
-  "pool": 10, "booked": 4, "free": 6,
-  "projects": [{"identifier": "etl", "flink_unit_budget": 4, "units_used": 3}]
+  "pool": 10, "booked": 4, "free": 6, "available": 6, "units_in_use": 3,
+  "projects": [{"identifier": "etl", "flink_unit_budget": 4, "units_used": 3, "available": 1}]
 }
 ```
 {% endcapture %}
@@ -545,7 +558,7 @@ console.log((await response.json()).capacity.free);
 req, _ := http.NewRequest("GET", "https://api.example.com/organizations/<org>/flink/<workspace>/", nil)
 req.Header.Set("Authorization", "Bearer "+token)
 resp, err := http.DefaultClient.Do(req)
-// decode the JSON body: capacity.pool, capacity.booked, capacity.free
+// decode the JSON body: capacity.pool, capacity.booked, capacity.free, capacity.available
 ```
 {% endcapture %}
 {% capture api %}{% include code-tabs.html id="flink-capacity-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
@@ -628,7 +641,7 @@ Change a running job with `PATCH $API/flink/analytics/jobs/clickstream/`
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.flink import (
+from streamtime_sdk.api.flink_clusters import (
     organizations_flink_jobs_create,
     organizations_flink_jobs_destroy,
     organizations_flink_jobs_list,
@@ -757,4 +770,4 @@ Remove the `streamtime_flink` block and run `terraform apply`, or run
 Streamtime has removed the deployment.
 {% endcapture %}
 
-{% include workload-tasks.md name="Flink" id="flink" res="analytics" path="flink" py_mod="flink" py_fn="organizations_flink" ts_fn="organizationsFlink" menu="Flink" cli="flink" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note create_section=create_section extra_section=extra_section shots="flink" tf_update=tf_update tf_delete=tf_delete %}
+{% include workload-tasks.md name="Flink" id="flink" res="analytics" path="flink" py_mod="flink_clusters" py_fn="organizations_flink" ts_fn="organizationsFlink" menu="Flink" cli="flink" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note create_section=create_section extra_section=extra_section shots="flink" tf_update=tf_update tf_delete=tf_delete %}
