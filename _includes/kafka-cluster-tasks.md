@@ -31,6 +31,8 @@
 
 - A fleet in **Healthy** state with room for the cluster (see
   [Fleet management]({{ site.baseurl }}/fleet-management/)).
+- The **Administrator** or **Cluster Administrator** role, to create or change
+  clusters and their credentials.
 - For the API: an access token in `STREAMTIME_TOKEN` and your organization
   identifier in place of `<org>`. Replace `api.example.com` with your
   Streamtime API address.

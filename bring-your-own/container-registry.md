@@ -141,6 +141,24 @@ Not available in MCP.
 
 {% include tabs.html id="registry-mirror" ui=ui api=api cli=cli mcp=mcp %}
 
+## Which versions a sync copies
+
+Each image is copied at the version fleets install. For some images, Streamtime also
+copies a range of nearby versions, so an upgrade or a rollback can still pull from
+your mirror. Fleets always install the one tested version, never a newer version
+that appeared upstream.
+
+Two limits stop a sync from filling your registry. Change them in
+**Settings → System Configuration**:
+
+| Key | Default | Limits |
+|---|---|---|
+| `container_registry_mirror_max_versions_per_artifact` | `20` | Versions of one image copied in a sync |
+| `container_registry_mirror_max_versions_total` | `500` | Image versions copied in one sync, across all images. Each image's pinned version counts, so it must be at least the number of images |
+
+When a limit is reached, the newest versions are kept and the version fleets install is
+always copied.
+
 ## Registry credentials
 
 {% capture ui %}
