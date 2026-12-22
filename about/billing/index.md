@@ -40,4 +40,4 @@ same organization bill as your Kafka clusters.
 | Workload | Page |
 |---|---|
 | Kafka Replicator | [Kafka Replicator billing]({{ site.baseurl }}/about/billing/kafka-replicator/) |
-| Kafka Connect | [Kafka Connect billing]({{ site.baseurl }}/workloads/streaming/kafka-connect-billing/) |
+| Kafka Connect | [Kafka Connect billing]({{ site.baseurl }}/about/billing/kafka-connect/) |

@@ -1,8 +1,9 @@
 ---
 title: Kafka Connect billing
-parent: Streaming
-grand_parent: Workloads
-nav_order: 9.5
+parent: Billing
+grand_parent: About Streamtime
+nav_order: 2
+permalink: /about/billing/kafka-connect/
 ---
 
 # Kafka Connect billing

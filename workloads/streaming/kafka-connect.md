@@ -25,7 +25,7 @@ plugins you choose, and manages the connectors on it.
   connectors.
 
 Each Connect cluster is billed on its own: see
-[Kafka Connect billing]({{ site.baseurl }}/workloads/streaming/kafka-connect-billing/).
+[Kafka Connect billing]({{ site.baseurl }}/about/billing/kafka-connect/).
 
 ## Settings
 

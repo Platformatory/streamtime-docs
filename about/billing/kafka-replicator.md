@@ -283,5 +283,5 @@ API.
 
 See [Kafka Replicator]({{ site.baseurl }}/workloads/streaming/kafka-replicator/)
 to create and manage replicators, and
-[Kafka Connect billing]({{ site.baseurl }}/workloads/streaming/kafka-connect-billing/)
+[Kafka Connect billing]({{ site.baseurl }}/about/billing/kafka-connect/)
 for Connect clusters.
