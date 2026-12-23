@@ -209,6 +209,204 @@ it by identifier: `terraform import streamtime_clickhouse.events events`. See
 {% include tabs.html id="ch-create" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
 {% endcapture %}
 
+{% capture extra_section %}
+## Connect to your cluster
+
+When you create a cluster, Streamtime generates a password for the
+`default` user and keeps it in your organization's secret store. You need
+three things to connect:
+
+- **Endpoint**: the cluster's HTTPS address, on port 443. It is set once the
+  cluster is ready.
+- **Username**: `default`.
+- **Password**: read it from the secret store, as shown below. Your role must
+  be allowed to read secrets; if you are refused, ask an Administrator.
+
+If the endpoint's certificate comes from a private certificate authority,
+trust that authority on your machine first.
+
+### Get the endpoint and the password
+
+{% capture ui %}
+1. In the sidebar, select **ClickHouse** and open the cluster.
+2. On **Overview**, the **Connect** card shows the **Endpoint** and the
+   **Username**.
+3. Under **Get the password**, copy the command and run it in a terminal
+   where you are signed in with the [CLI]({{ site.baseurl }}/getting-started/interfaces/). The
+   password itself is never shown in the UI.
+4. Copy the **curl** or **Python** example and run it in the same terminal.
+
+Until the cluster is ready, the card shows *Connection details appear once
+the cluster is ready.*
+
+{% include screenshot.html dir="clickhouse" file="connect.png" alt="Connect card with the endpoint, the username, the password command and a curl example" %}
+{% endcapture %}
+
+{% capture curl %}
+```bash
+# 1. The endpoint, and the path of the secret
+CLUSTER=$(curl -fsS "$API/clickhouses/events/" -H "Authorization: Bearer $STREAMTIME_TOKEN")
+CLICKHOUSE_URL=$(jq -r .http_url <<<"$CLUSTER")
+SECRET_PATH=$(jq -r .credentials_secret_uri <<<"$CLUSTER")
+
+# 2. The password. "content" is a JSON object with "username" and "password".
+CLICKHOUSE_PASSWORD=$(curl -fsS -G "$API/secrets/by-path/" \
+  -H "Authorization: Bearer $STREAMTIME_TOKEN" \
+  --data-urlencode "uri=builtin://$SECRET_PATH" | jq -r '.content | fromjson | .password')
+export CLICKHOUSE_URL CLICKHOUSE_PASSWORD
+```
+
+`credentials_secret_uri` is a path without its store. Put the store in front
+of it: `builtin://`, or `vault://` if your organization's secrets are in
+HashiCorp Vault. See
+[Read a secret]({{ site.baseurl }}/bring-your-own/secrets/#read-a-secret).
+{% endcapture %}
+{% capture python %}
+```python
+import json
+
+http = client.get_httpx_client()
+cluster = http.get(f"/organizations/{ORG}/clickhouses/events/")
+cluster.raise_for_status()
+
+secret = http.get(
+    f"/organizations/{ORG}/secrets/by-path/",
+    # Use vault:// if your secrets are in HashiCorp Vault.
+    params={"uri": f"builtin://{cluster.json()['credentials_secret_uri']}"},
+)
+secret.raise_for_status()
+
+url = cluster.json()["http_url"]
+password = json.loads(secret.json()["content"])["password"]
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+import { organizationsClickhousesRetrieve } from "./client";
+
+const { data: cluster } = await organizationsClickhousesRetrieve({
+  path: { org_identifier: org, identifier: "events" },
+});
+const { data: secret } = await client.get({
+  url: "/organizations/{org_identifier}/secrets/by-path/",
+  path: { org_identifier: org },
+  // Use vault:// if your secrets are in HashiCorp Vault.
+  query: { uri: `builtin://${cluster!.credentials_secret_uri}` },
+});
+
+const url = cluster!.http_url;
+const { password } = JSON.parse((secret as { content: string }).content);
+```
+{% endcapture %}
+{% capture go %}
+```go
+// Also import "net/url".
+resp, err := call("GET", "/clickhouses/events/", nil)
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+
+var cluster struct {
+    HTTPURL    string `json:"http_url"`
+    SecretPath string `json:"credentials_secret_uri"`
+}
+if err := json.NewDecoder(resp.Body).Decode(&cluster); err != nil {
+    return err
+}
+
+// Use vault:// if your secrets are in HashiCorp Vault.
+uri := url.QueryEscape("builtin://" + cluster.SecretPath)
+resp, err = call("GET", "/secrets/by-path/?uri="+uri, nil)
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+
+var secret struct {
+    Content string `json:"content"`
+}
+if err := json.NewDecoder(resp.Body).Decode(&secret); err != nil {
+    return err
+}
+var credentials struct {
+    Password string `json:"password"`
+}
+if err := json.Unmarshal([]byte(secret.Content), &credentials); err != nil {
+    return err
+}
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="ch-connect-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+
+{% capture cli %}
+```bash
+# "http_url" is the endpoint, "credentials_secret_uri" the path of the secret
+streamtime clickhouse get events --output json
+
+CLICKHOUSE_URL=<http_url>
+CLICKHOUSE_PASSWORD=$(streamtime secret get --org <org> \
+  --path /organizations/<org>/clickhouses/events/credentials --field password)
+export CLICKHOUSE_URL CLICKHOUSE_PASSWORD
+```
+
+Keep `export` on its own line: on the same line, it hides a failed read.
+{% endcapture %}
+
+{% capture mcp %}
+Not available in MCP: it returns neither the endpoint nor the password. Get
+them from the CLI or the API.
+{% endcapture %}
+
+{% capture terraform %}
+```hcl
+output "clickhouse_http_url" {
+  value = streamtime_clickhouse.events.http_url
+}
+
+output "clickhouse_credentials_path" {
+  value = streamtime_clickhouse.events.credentials_secret_uri
+}
+```
+
+After `terraform apply`, read the password with the CLI. That keeps it out of
+the Terraform state:
+
+```bash
+CLICKHOUSE_URL=$(terraform output -raw clickhouse_http_url)
+CLICKHOUSE_PASSWORD=$(streamtime secret get --org <org> \
+  --path "$(terraform output -raw clickhouse_credentials_path)" --field password)
+export CLICKHOUSE_URL CLICKHOUSE_PASSWORD
+```
+{% endcapture %}
+
+{% include tabs.html id="ch-connect" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
+
+### Run a query
+
+With curl:
+
+```bash
+curl --user "default:$CLICKHOUSE_PASSWORD" "$CLICKHOUSE_URL/" --data-binary "SELECT version()"
+```
+
+With Python, after `pip install clickhouse-connect`. `host` is the endpoint
+without `https://`:
+
+```python
+import os
+import clickhouse_connect
+
+client = clickhouse_connect.get_client(
+    host="<host>", port=443, secure=True,
+    username="default", password=os.environ["CLICKHOUSE_PASSWORD"],
+)
+print(client.query("SELECT version()").result_rows)
+```
+
+Other tools connect the same way: over HTTPS, on port 443.
+{% endcapture %}
+
 {% capture update_note %}
 Add shards or replicas, change the resources or the retention, or upgrade
 to a new **Version** (`advanced_configuration.chart_config.main.version`).
@@ -235,4 +433,4 @@ Remove the `streamtime_clickhouse` block and run `terraform apply`, or run
 Streamtime has removed the cluster.
 {% endcapture %}
 
-{% include workload-tasks.md name="ClickHouse" id="ch" res="events" path="clickhouses" py_mod="click_house_clusters" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses" menu="ClickHouse" cli="clickhouse" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note mcp_status=mcp_status create_section=create_section shots="clickhouse" tf_update=tf_update tf_delete=tf_delete %}
+{% include workload-tasks.md name="ClickHouse" id="ch" res="events" path="clickhouses" py_mod="click_house_clusters" py_fn="organizations_clickhouses" ts_fn="organizationsClickhouses" menu="ClickHouse" cli="clickhouse" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note mcp_status=mcp_status create_section=create_section extra_section=extra_section shots="clickhouse" tf_update=tf_update tf_delete=tf_delete %}

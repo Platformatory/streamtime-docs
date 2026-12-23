@@ -65,7 +65,7 @@ output "clickhouse_http_url" {
 ### Read-Only
 
 - `configuration_state` (String) Whether the database's settings are complete: incomplete, valid or invalid.
-- `credentials_secret_uri` (String) Path of the Streamtime secret that holds the default user's credentials. It is never the password itself.
+- `credentials_secret_uri` (String) Path of the Streamtime secret that holds the default user's credentials. It is never the password itself. To read the password, give this path to the CLI: `streamtime secret get --path PATH --field password`.
 - `dns_record` (String) Address of the database's own gateway, once it is ready.
 - `generation` (Number) Version of the database's settings; it goes up when they change.
 - `http_url` (String) HTTP address of the database, once it is ready.
