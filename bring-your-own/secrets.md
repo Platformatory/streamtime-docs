@@ -148,3 +148,88 @@ See [streamtime_secret]({{ site.baseurl }}/terraform/secret/).
 {% endcapture %}
 
 {% include tabs.html id="secrets-add" ui=ui api=api cli=cli mcp=mcp terraform=terraform %}
+
+## Read a secret
+
+Some resources store a credential for you and show only its path. A
+ClickHouse cluster, for example, returns `credentials_secret_uri`. Use that
+path to read the credential.
+
+Sign-in provider client secrets and base domain private keys can't be read
+back this way.
+
+{% capture ui %}
+Not available in the UI: a stored value is never shown there. Use the CLI or
+the API.
+{% endcapture %}
+
+{% capture curl %}
+```bash
+curl -G "$API/secrets/by-path/" \
+  -H "Authorization: Bearer $STREAMTIME_TOKEN" \
+  --data-urlencode "uri=builtin://apps/db-password"
+```
+
+The value is in `content`. The `uri` is the store (`builtin` or `vault`),
+then `://`, then the path. If you don't know the store, use the one marked
+`active` in `GET $API/secrets/providers/`: the other store is then checked
+too.
+{% endcapture %}
+{% capture python %}
+```python
+resp = client.get_httpx_client().get(
+    f"/organizations/{ORG}/secrets/by-path/",
+    params={"uri": "builtin://apps/db-password"},
+)
+resp.raise_for_status()
+value = resp.json()["content"]
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+const { data: secret } = await client.get({
+  url: "/organizations/{org_identifier}/secrets/by-path/",
+  path: { org_identifier: org },
+  query: { uri: "builtin://apps/db-password" },
+});
+```
+{% endcapture %}
+{% capture go %}
+```go
+// Also import "net/url".
+uri := url.QueryEscape("builtin://apps/db-password")
+resp, err := call("GET", "/secrets/by-path/?uri="+uri, nil)
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="secrets-read-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+
+{% capture cli %}
+```bash
+streamtime secret get --path apps/db-password
+```
+
+You don't need to know which store holds the secret. To choose one, put it
+in front of the path: `--path vault://apps/db-password`.
+
+When the value is JSON, `--field` prints a single key and nothing else, so
+you can use it in a script:
+
+```bash
+CLICKHOUSE_PASSWORD=$(streamtime secret get \
+  --path /organizations/<org>/clickhouses/<cluster>/credentials --field password)
+export CLICKHOUSE_PASSWORD
+```
+
+Keep `export` on its own line: on the same line, it hides a failed read from
+your script.
+{% endcapture %}
+
+{% capture mcp %}
+Not available in MCP.
+{% endcapture %}
+
+{% include tabs.html id="secrets-read" ui=ui api=api cli=cli mcp=mcp %}
