@@ -16,7 +16,7 @@ be skipped and set later in **Settings**.
 |---|---|---|---|
 | 1 | **Organization** | Yes | The root organization: the top-level account that owns every resource, user and organization, and its contact details for operational alerts, license notices and support. Its identifier can't be changed later. Also the installation's administrators |
 | 2 | **License** | Yes | Your Streamtime license |
-| 3 | **Sign-in** | Yes | How people sign in: Streamtime identity (non-production only), the private identity service deployed with Streamtime, or your own identity provider. See [Identity providers]({{ site.baseurl }}/configuration/identity-providers/) |
+| 3 | **Sign-in** | Yes | How people sign in: Streamtime identity (non-production only), the private identity service deployed with Streamtime, or your own identity provider. See [Identity providers]({{ site.baseurl }}/configuration/identity-providers/), or the step-by-step guide for [Okta]({{ site.baseurl }}/configuration/identity-providers/okta/sign-in/) |
 | 4 | **Encryption Key** | Yes | The one secret that encrypts all sensitive data at rest. A key is generated for you: **copy it to your secret manager before you continue.** It can't be recovered, and without it every encrypted record is unreadable |
 | 5 | **Image Registries** | Yes | Read credentials for GitHub Container Registry and Quay.io (Docker Hub optional), and optionally a mirror registry. See [Container registry]({{ site.baseurl }}/bring-your-own/container-registry/) |
 | 6 | **Domain & TLS** | No | The base domain and fleet certificates: Streamtime Managed, Bring Your Own Zone or Customer Managed. See [DNS & certificates]({{ site.baseurl }}/configuration/domains-certificates/) |

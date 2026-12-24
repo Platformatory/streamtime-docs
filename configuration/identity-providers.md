@@ -2,14 +2,32 @@
 title: Identity providers
 parent: Bring your own
 nav_order: 2
+has_children: true
 permalink: /configuration/identity-providers/
 ---
 
 # Identity providers
 
 Every organization signs its people in through one **primary identity
-provider**. The same provider issues the tokens Kafka clients use with
-OAuth on that organization's clusters.
+provider**. This page covers that sign-in, for the console and the API.
+
+Kafka clusters have their own setting. The provider that signs Kafka
+clients in, and people in to Control Center or Kafka UI, is entered on each
+cluster, under **Advanced Configuration → OAuth Provider** when you create
+it. It can be the same provider, with its own application.
+
+## Provider guides
+
+Step-by-step instructions for both, in the provider's console and in
+Streamtime:
+
+| Provider | Streamtime sign-in | Confluent (CFK) | Apache Kafka (Strimzi) |
+|---|---|---|---|
+| [Okta]({{ site.baseurl }}/configuration/identity-providers/okta/) | [Guide]({{ site.baseurl }}/configuration/identity-providers/okta/sign-in/) | [Guide]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/) | [Guide]({{ site.baseurl }}/configuration/identity-providers/okta/apache-kafka/) |
+
+For any other OIDC provider, follow the steps below.
+
+## Choose how people sign in
 
 | Choice | When to use it |
 |---|---|
@@ -24,13 +42,17 @@ provider** under **Settings → Organization**.
 
 ## Before you start
 
-1. Register Streamtime as an application (an OIDC client) in your
-   identity provider, and note its **Client ID** and **Client Secret**.
+1. Register Streamtime as a web application (an OIDC client) in your
+   identity provider, with the sign-in redirect address
+   `https://api.<domain>/authHandler`. Note its **Client ID** and **Client
+   Secret**.
 2. Note the provider's **Issuer** URL. Streamtime reads the other
    addresses (token, signing keys, sign-in) from the issuer's discovery
    document.
 3. Check which token claims carry the user's ID, email and groups
-   (usually `sub`, `email` and `groups`).
+   (usually `sub`, `email` and `groups`). The email has to be in the
+   **access token**, and the access token has to be a signed JWT that
+   Streamtime can check with the provider's signing keys.
 
 {% include api-setup.md id="idp" %}
 
@@ -75,13 +97,9 @@ leave `client_secret` out to keep the saved secret.
 {% endcapture %}
 {% capture python %}
 ```python
-from streamtime_sdk.api.identity_providers import organizations_oauth_providers_create
-from streamtime_sdk.models import OAuthProvider
-
-organizations_oauth_providers_create.sync(
-    ORG,
-    client=client,
-    body=OAuthProvider.from_dict({
+resp = client.get_httpx_client().post(
+    f"/organizations/{ORG}/oauth-providers/",
+    json={
         "identifier": "sso",
         "issuer": "https://accounts.example.com",
         "jwks_endpoint_uri": "https://accounts.example.com/keys",
@@ -89,8 +107,9 @@ organizations_oauth_providers_create.sync(
         "authorize_endpoint_uri": "https://accounts.example.com/authorize",
         "client_id": "streamtime",
         "client_secret": "<client-secret>",
-    }),
+    },
 )
+resp.raise_for_status()
 ```
 {% endcapture %}
 {% capture typescript %}

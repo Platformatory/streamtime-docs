@@ -65,6 +65,11 @@
    cluster is reached (internal or external access). Streamtime installs the
    default version; change it later under
    [Upgrade the version](#upgrade-the-version).
+{%- if w == "cfk" %} For the **OAuth Provider** fields with Okta, see
+   [Okta for Confluent (CFK)]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/).
+{%- elsif w == "strimzi" %} For the **OAuth Provider** fields with Okta, see
+   [Okta for Apache Kafka]({{ site.baseurl }}/configuration/identity-providers/okta/apache-kafka/).
+{%- endif %}
 
    {% include screenshot.html dir=s file="cluster-advanced-config.png" alt="Advanced Configuration step with the provider's settings" %}
 6. Review the summary on the right and select **Deploy**.

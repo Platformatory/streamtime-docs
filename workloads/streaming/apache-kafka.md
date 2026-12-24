@@ -38,10 +38,19 @@ With SASL/OAUTH, the default, add your OAuth provider to the create request:
 }
 ```
 
+In the UI, these are the **OAuth Provider** fields in **Advanced
+Configuration**. They are set on the cluster, separately from **Settings →
+Identity providers**. Some providers need more fields, such as `audience`
+and `scope`. What to create in Okta and enter in each field:
+[Okta for Apache Kafka]({{ site.baseurl }}/configuration/identity-providers/okta/apache-kafka/).
+
 Or use usernames and passwords instead:
 
 ```json
 "advanced_config": { "authentication_mechanism": "SASL/SCRAM" }
 ```
+
+With SASL/SCRAM, `oauth` is optional and only adds single sign-on to Kafka
+UI.
 
 {% include kafka-cluster-tasks.md workload="strimzi" name="Apache Kafka" id="strimzi" cluster="orders" shots="apache-kafka" %}

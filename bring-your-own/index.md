@@ -15,7 +15,8 @@ and can be changed later in **Settings**.
 | What | Default | Bring your own | Page |
 |---|---|---|---|
 | Infrastructure | A Kubernetes cluster Streamtime creates in your cloud account | Your own Kubernetes cluster, or your own virtual machines | [Infrastructure]({{ site.baseurl }}/bring-your-own/infrastructure/), [your own VPC on AWS]({{ site.baseurl }}/fleet-management/aws/#bring-your-own-vpc) |
-| Sign-in | **Streamtime identity**, built in | Any OIDC identity provider | [Identity providers]({{ site.baseurl }}/configuration/identity-providers/) |
+| Sign-in | **Streamtime identity**, built in | Any OIDC identity provider | [Identity providers]({{ site.baseurl }}/configuration/identity-providers/), [Okta]({{ site.baseurl }}/configuration/identity-providers/okta/) |
+| Kafka sign-in, for clients, Control Center and Kafka UI | Passwords, or Streamtime identity | Any OIDC identity provider, set on each cluster | Okta: [Confluent]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/), [Apache Kafka]({{ site.baseurl }}/configuration/identity-providers/okta/apache-kafka/) |
 | Private connection | — | Tailscale, another tunnel, or your own network | [Connectivity]({{ site.baseurl }}/bring-your-own/connectivity/) |
 | Gateway certificate | Generated from the Streamtime CA | Your own certificate | [Gateway certificate]({{ site.baseurl }}/bring-your-own/gateway-certificate/) |
 | DNS and fleet certificates | **Streamtime Managed** | Your DNS zone (AWS Route53, Cloudflare, GoDaddy), or records you manage | [DNS & certificates]({{ site.baseurl }}/configuration/domains-certificates/) |

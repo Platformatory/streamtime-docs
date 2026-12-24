@@ -33,7 +33,8 @@ fleets. Streamtime deploys, scales, upgrades and monitors it for you.
 - **A Kubernetes fleet.** See [Fleet management]({{ site.baseurl }}/fleet-management/).
 - **An OAuth provider**, for SASL/OAUTH authentication (the default): its
   client ID and secret, issuer, and JWKS, authorization and token endpoints.
-  With SASL/PLAIN you don't need one.
+  With SASL/PLAIN you don't need one. Using Okta? Follow
+  [Okta for Confluent (CFK)]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/).
 - **For tiered storage:** the fleet's cloud account needs permission to
   create object storage buckets (or to use an existing one) and the
   credentials that access it. For example, on AWS:
@@ -94,13 +95,17 @@ The fleet that hosts the cluster.
 - **OAuth Provider**: client ID, client secret, issuer, and the JWKS,
   authorization and token endpoints. Required for SASL/OAUTH. With SASL/PLAIN
   it is optional and only adds single sign-on to Control Center; fill in
-  every field or leave it empty.
+  every field or leave it empty. This is set on the cluster, separately from
+  **Settings → Identity providers**. What to create in Okta and enter in
+  each field: [Okta for Confluent (CFK)]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/).
 - **Enable Automatic Upgrades**: off by default.
 - **License**: your Confluent license. Leave it blank for a trial.
 - **Enable Schema Registry**: on by default.
 - **Additional System Admin** and **Additional System Admin Type**: a group
-  (the default, `Administrators`) or user in your identity provider that
-  gets full access to the cluster.
+  or user in your identity provider that gets full access to the cluster.
+  The form fills in the `Administrators` group; with the API, CLI or
+  Terraform, set it yourself. The provider has to send that group in
+  the `groups` claim: see [Choose who administers the cluster]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/#choose-who-administers-the-cluster).
 - **Tiered Storage Provider**: off by default. When enabled, Streamtime takes
   the cloud and bucket credentials from the fleet's cloud account. Set:
   - **Tiered Storage Bucket Name**: globally unique within the cloud provider;
@@ -133,6 +138,10 @@ SASL/OAUTH, the default, add your OAuth provider to the create request:
   }
 }
 ```
+
+Some providers need more fields, such as `audience`, `scope` and
+`groupsScope`. For the full set with Okta, see
+[Okta for Confluent (CFK)]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/).
 
 Or use usernames and passwords instead:
 

@@ -15,7 +15,8 @@ what your organization already runs:
   the base domain your fleets publish their endpoints under, and the fleet
   certificate.
 - [Identity providers]({{ site.baseurl }}/configuration/identity-providers/):
-  how your people sign in, and the tokens Kafka clients use.
+  how your people sign in. Step-by-step guide for [Okta]({{ site.baseurl }}/configuration/identity-providers/okta/),
+  including Kafka clients, Control Center and Kafka UI.
 - [Cloud Accounts]({{ site.baseurl }}/configuration/fleet-providers/):
   the cloud accounts Streamtime may create fleets in.
 - [Connectivity]({{ site.baseurl }}/bring-your-own/connectivity/) and the

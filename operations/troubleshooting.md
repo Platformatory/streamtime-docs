@@ -25,6 +25,12 @@ OAuth token requests additionally honour the identity provider's `tlsTrustedCert
 Kafka REST topic-configuration requests now always verify the server certificate. Deployments whose REST interface uses a self-signed or private-CA certificate must configure the issuing CA bundle on the corresponding BaseDomain (`tls_ca_bundle`); otherwise those reads are rejected. Deployments using publicly signed certificates need no configuration change. Untrusted certificates and hostname mismatches are rejected instead of being silently accepted.
 
 
+## Sign-in with Okta fails
+
+For sign-in to Streamtime, Control Center or Kafka UI, and for Kafka clients
+that use Okta tokens, see
+[Okta troubleshooting]({{ site.baseurl }}/configuration/identity-providers/okta/#troubleshooting).
+
 ## Troubleshooting Features
 
 - **Audit Logs**: Access detailed audit logs for all operations and events across your fleets and clusters.

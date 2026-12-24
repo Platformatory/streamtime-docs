@@ -70,7 +70,8 @@ that organization only.
 ## Invite a member
 
 Inviting someone gives them access to this organization. It doesn't create
-their account at your identity provider: set them up there first.
+their account at your identity provider: set them up there first. With
+Okta, [assign them to the Streamtime application]({{ site.baseurl }}/configuration/identity-providers/okta/sign-in/).
 
 {% capture ui %}
 1. Go to **Settings → Team Members** and invite a member.

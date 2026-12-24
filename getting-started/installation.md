@@ -62,6 +62,11 @@ service; point a DNS record for your base domain at it and open the
 console. Add `--set fleetmanager.superUserEmails=you@example.com` for a
 super user that spans organizations.
 
+To sign people in with your own identity provider, register Streamtime
+there before you start first-time setup: see
+[Identity providers]({{ site.baseurl }}/configuration/identity-providers/), or the
+guide for [Okta]({{ site.baseurl }}/configuration/identity-providers/okta/sign-in/).
+
 For a highly available install (a highly available PostgreSQL
 database and a cert-manager issuer) use the `streamtime-ha` chart: one
 `helm upgrade --install` creates everything, with the domain, admin
