@@ -23,6 +23,11 @@ The certificate on the console and API is a different one: see
 
 ## Before you start
 
+You need the **Administrator** or **Infrastructure Administrator** role to add a
+base domain, claim a Streamtime DNS subdomain or remove a DNS record. Roles that
+can only view base domains can still check credentials and whether a subdomain
+is free.
+
 | DNS provider | What Streamtime needs |
 |---|---|
 | **AWS Route53** | An access key ID and secret access key allowed to change records in the hosted zone, and its AWS region. The hosted zone is found from the domain name |

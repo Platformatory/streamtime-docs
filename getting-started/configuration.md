@@ -28,4 +28,7 @@ Settings an administrator can change after installation live in the
 console's **Settings** screens rather than in environment variables.
 Installation-wide settings and the license are not organization
 resources: they are set in first-time setup and by the installation's
-administrators.
+administrators. Only an **Administrator of the root organization** can
+update or remove the license: in the root organization, open **Manage
+License** from the license banner. Members of other organizations see the
+license status with the key masked.

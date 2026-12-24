@@ -76,6 +76,13 @@ project, such as a JAR or ZIP given directly or a SQL statement, is for
 Administrators and Cluster Administrators: a Project Owner does not see it,
 and submitting one is refused.
 
+The same holds for what a Job Workspace reports about itself. A Project
+Owner sees the workspace's own components and those of their own jobs in
+the installed components and the cluster status, but nothing that names
+another owner's job. The workspace's JobManager and TaskManager logs mix
+every job's output, so they are for operators only: read a job's own logs
+under the job.
+
 - Whoever creates a project owns it. A project created with an API key has
   no owner until an Administrator adds one.
 - An Administrator or a current owner can change the owners. An owner must
