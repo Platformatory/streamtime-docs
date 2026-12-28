@@ -27,6 +27,11 @@ plugins you choose, and manages the connectors on it.
 Each Connect cluster is billed on its own: see
 [Kafka Connect billing]({{ site.baseurl }}/about/billing/kafka-connect/).
 
+## Required role
+
+Viewing, creating and changing Connect clusters and their connectors needs
+the **Administrator** or **Cluster Administrator** role.
+
 ## Settings
 
 **Basic Configuration**: **Identifier** and **Provider** (Strimzi or

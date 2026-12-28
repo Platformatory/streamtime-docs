@@ -546,7 +546,9 @@ The reason is shown as written, and nothing changes.
 2. Select **Edit placement** (**Place project** for a project with no Job
    Workspace). Only a Project Owner sees it.
 3. Choose the **Job Workspace**. Each one shows its free room, for example
-   `analytics: 6 of 10 Flink Units free`.
+   `analytics: 6 of 10 Flink Units free`. A workspace where the project has no
+   booking adds back the project's own running jobs, shown as
+   `(counting this project's 2 running)`, so the number is what you can book.
 4. Set **Flink Units**. The dialog shows how many the project's jobs use
    now.
 5. **Save**. A refusal appears in the dialog; fix the value and save again.

@@ -528,7 +528,7 @@ The response includes:
 
 ```json
 "capacity": {
-  "pool": 10, "booked": 4, "free": 6, "available": 6, "units_in_use": 3,
+  "pool": 10, "booked": 4, "free": 6, "units_outside_bookings": 0, "available": 6, "units_in_use": 3,
   "projects": [{"identifier": "etl", "flink_unit_budget": 4, "units_used": 3, "available": 1}]
 }
 ```
@@ -566,7 +566,7 @@ resp, err := http.DefaultClient.Do(req)
 {% capture cli %}
 ```bash
 streamtime flink get <workspace>          # prints capacity
-streamtime flink-project get <project>    # prints flink_units_used
+streamtime flink-project get <project>    # prints flink_units_used and flink_units_by_cluster
 ```
 {% endcapture %}
 
@@ -576,7 +576,8 @@ Not available in MCP yet.
 
 {% capture terraform %}
 Not exposed by the provider: `streamtime_flink` and `streamtime_flink_project`
-manage the pool and the budget, and `capacity` and `flink_units_used` are
+manage the pool and the budget, and `capacity`, `flink_units_used` and `flink_units_by_cluster` (the Flink Units
+the project's jobs use on each workspace) are
 reported by the API only.
 {% endcapture %}
 

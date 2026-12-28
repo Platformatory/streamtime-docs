@@ -86,6 +86,14 @@ curl -X POST "$API/base-domains/" \
 `tls_key` is write-only: responses never include it, only `tls_key_set`
 (whether a private key is saved). When you update a base domain, leave
 `tls_key` out to keep the saved key.
+
+The DNS provider's credentials (`aws_access_secret`, `api_token`, `api_key`,
+`api_secret`) are write-only too: responses only include
+`dns_credentials_set`. When you update a base domain and keep its DNS
+provider, leave them out (or empty) to keep the saved ones. To add a record
+with the saved credentials (Cloudflare and GoDaddy), `POST
+$API/base-domains/<domain>/dns-records/` with `record_type`, `name`,
+`content` and optionally `ttl`.
 {% endcapture %}
 {% capture python %}
 ```python
