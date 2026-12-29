@@ -612,3 +612,44 @@ Not available in MCP.
 {% endcapture %}
 
 {% include tabs.html id="topic-schemas" ui=ui api=api cli=cli mcp=mcp %}
+
+## Connect to an Apache Kafka cluster's registry directly
+
+Your own producers, consumers and connectors can use the registry too, at its
+address on the cluster's **Overview** (the **schema_registry** endpoint).
+Inside the fleet it's also at
+`http://schema-registry.<cluster>.svc.cluster.local:8081`.
+
+What it asks for depends on the cluster's authentication mechanism:
+
+| Authentication mechanism | Registry asks for |
+|---|---|
+| SASL/SCRAM or SASL/PLAIN | The cluster's REST login (HTTP basic auth), at its address and inside the fleet |
+| SASL/OAUTH | An access token at its address. Inside the fleet it asks for nothing |
+
+The cluster's connection sample commands show the login, ready to copy:
+
+```bash
+curl -u '<username>:<password>' https://<cluster>-schema-registry.<base-domain>/subjects
+```
+
+A Confluent-compatible client takes the login as:
+
+```properties
+basic.auth.credentials.source=USER_INFO
+basic.auth.user.info=<username>:<password>
+```
+
+Streamtime's own clients (the **Schemas** section, Kafka Tables and SQL
+workspaces) are given the login for you.
+
+{: .warning }
+Clusters created before the registry asked for a login start asking for it
+when the cluster is next updated. Add the login to any client that reads or
+registers schemas without it before you update the cluster, or the registry
+refuses that client.
+
+{: .note }
+On SASL/OAUTH clusters the registry doesn't check tokens inside the fleet
+yet, so any workload in the fleet can reach it. Keep the fleet's network
+policies in mind until that changes.

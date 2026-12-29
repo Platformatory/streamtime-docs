@@ -26,5 +26,25 @@ scenario runs for one hour. There is no maximum.
 - A long benchmark can write up to *number of records × record size × replicas* to the cluster.
   Check free disk before a long run with unlimited throughput.
 
+## Limits
+
+Streamtime refuses a scenario with a setting above its limit and names the setting. The limits apply
+in the UI, the API and the MCP tools.
+
+| Setting | Limit |
+|---|---|
+| Producers (Simple / Advanced) | 5 / 10 |
+| Consumers | Simple: fan-out of 10 per producer. Advanced: 50 in total, and 20 per producer |
+| Number of records, per producer or consumer | 10,000,000 |
+| Record size | 10,485,760 bytes (10 MiB) |
+| Throughput (Advanced) | 1,000,000 records per second, or `-1` for unlimited |
+| Consumer timeout (Advanced) | 300,000 ms (5 minutes) |
+| Consumer start delay (Advanced) | 60,000 ms (1 minute) |
+
+Set producers and consumers in the scenario itself. Streamtime refuses them in the chart's custom Helm
+values, where the limits would not apply.
+
+If a scenario can't run with its settings, it is **Failed**. Hover over its status to see why.
+
 Benchmarks run with the Apache Kafka 4.4 clients. Results from earlier runs, made with other client
 versions, are not directly comparable.
