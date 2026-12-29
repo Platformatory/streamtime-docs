@@ -159,6 +159,82 @@ Two limits stop a sync from filling your registry. Change them in
 When a limit is reached, the newest versions are kept and the version fleets install is
 always copied.
 
+## Check the result of a sync
+
+{% capture ui %}
+1. Go to **Settings → Container Registry**.
+2. Look at **Last sync**, under **Sync Now**. It shows whether the sync is running, completed,
+   completed with errors or failed, when it started and finished, and one row per image: the
+   versions it covered, how many were copied, how many were already up to date, how many failed,
+   and a note when something needs attention.
+3. While a sync runs, the panel updates by itself and **Sync Now** is disabled.
+{% endcapture %}
+
+{% capture curl %}
+```bash
+curl "$API/container-registry/sync/" -H "Authorization: Bearer $STREAMTIME_TOKEN"
+```
+
+`status` is `never_run`, `running`, `completed`, `completed_with_errors` or `failed`.
+`summary` counts versions across all images; `images` has one entry per image, problems
+first, each with `versions`, `copied`, `up_to_date`, `failed`, `cap_reached`, `no_match`
+and `error` (`code` and `message`) when it failed.
+{% endcapture %}
+{% capture python %}
+```python
+from streamtime_sdk.api.container_registry import organizations_container_registry_sync_retrieve
+
+last = organizations_container_registry_sync_retrieve.sync(ORG, client=client)
+print(last.status, last.summary)
+```
+{% endcapture %}
+{% capture typescript %}
+```typescript
+import { organizationsContainerRegistrySyncRetrieve } from "./client";
+
+const { data } = await organizationsContainerRegistrySyncRetrieve({ path: { org_identifier: org } });
+console.log(data?.status, data?.summary);
+```
+{% endcapture %}
+{% capture go %}
+```go
+resp, err := call("GET", "/container-registry/sync/", nil)
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+var last struct {
+    Status  string `json:"status"`
+    Summary struct{ Images, Copied, UpToDate, Failed int } `json:"summary"`
+}
+err = json.NewDecoder(resp.Body).Decode(&last)
+```
+{% endcapture %}
+{% capture api %}{% include code-tabs.html id="registry-last-sync-api" curl=curl python=python typescript=typescript go=go %}{% endcapture %}
+
+{% capture cli %}
+Not available in the CLI yet. Use the console or the API.
+{% endcapture %}
+
+{% capture mcp %}
+Not available in MCP.
+{% endcapture %}
+
+{% include tabs.html id="registry-last-sync" ui=ui api=api cli=cli mcp=mcp %}
+
+### What the messages mean
+
+| Message | What to do |
+|---|---|
+| The public registry refused access to this image. | Check the saved credentials for that registry in Settings, then sync again. |
+| This version was not found in its source registry. | The version was removed upstream; nothing to do unless fleets still need it. |
+| The mirror refused the upload. | Check that the saved username can push to the destination namespace, then sync again. |
+| The mirror could not be reached. | Check the mirror's URL and network access, then sync again. |
+| The copy took too long and was stopped. | Sync again; large images may need a faster connection to the mirror. |
+| More versions matched than the limit allows; the newest N were copied. | Raise the per-image limit (see above) if you need more. |
+| No versions matched. | The image's version selectors match nothing upstream; only the version fleets install was copied. |
+| The sync stopped before it finished. | Select **Sync Now** again. |
+
 ## Registry credentials
 
 {% capture ui %}

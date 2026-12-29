@@ -103,8 +103,13 @@ The fleet that hosts the cluster.
 - **Enable Schema Registry**: on by default.
 - **Additional System Admin** and **Additional System Admin Type**: a group
   or user in your identity provider that gets full access to the cluster.
-  The form fills in the `Administrators` group; with the API, CLI or
-  Terraform, set it yourself. The provider has to send that group in
+  A new cluster gets the `Administrators` group unless you set another. To
+  create it without one, clear the field in the form; with the API, CLI or
+  Terraform, send an empty `additional_system_admin`. A cluster that is
+  already running without an administrator does not get one. Leaving
+  `additional_system_admin` out of a later update keeps the saved value. An
+  empty value clears it from the saved settings, but does not change a
+  running cluster. The provider has to send that group in
   the `groups` claim: see [Choose who administers the cluster]({{ site.baseurl }}/configuration/identity-providers/okta/confluent/#choose-who-administers-the-cluster).
 - **Tiered Storage Provider**: off by default. When enabled, Streamtime takes
   the cloud and bucket credentials from the fleet's cloud account. Set:

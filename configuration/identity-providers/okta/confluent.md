@@ -81,8 +81,8 @@ This application needs:
 ## Choose who administers the cluster
 
 **Additional System Admin** on the cluster is the Okta group whose members
-get full access. The form fills in `Administrators`. With the API, CLI or
-Terraform, set it yourself: without it, no group gets access. Create the
+get full access. A new cluster gets `Administrators` unless you set another
+group, in the form or with the API, CLI or Terraform. Create the
 group in Okta, or use one you have, and add the people who administer Kafka. The group's
 name has to match exactly, and the `groups` claim has to include it.
 
