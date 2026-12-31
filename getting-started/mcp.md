@@ -147,6 +147,48 @@ Operations that show or issue credentials, such as the Agent's settings,
 kubeconfigs and secrets, are denied by default. Your role's permissions
 still apply to every call: the setting can only narrow what MCP may do.
 
+## Flink
+
+The assistant can work with Flink deployments, jobs and projects the way it
+does with Kafka clusters and fleets. It applies your role's permissions to
+every call, so it shows you what the console shows you: a Project Owner sees
+only the projects they own and the jobs that run them.
+
+| Task | Tools |
+|---|---|
+| See deployments and jobs | `list_flink_clusters`, `get_flink_cluster`, `list_flink_jobs`, `get_flink_status` |
+| Check health | `get_flink_metric`, `list_flink_metrics`, `get_flink_logs`, `get_flink_alerts`, and the `health_check_flink` prompt |
+| Create a deployment | `list_flink_providers`, `list_flink_cloud_providers`, `get_flink_fleet_selection`, `validate_flink_fleet_selection`, `get_flink_advanced_configuration`, `validate_flink_advanced_configuration`, `create_flink_cluster`, and the `create_flink_cluster` prompt |
+| Submit a job | `create_flink_job` |
+| Read a project | `list_flink_projects`, `get_flink_project`, `list_flink_project_versions`, `list_flink_project_deployments`, `get_flink_project_head`, `get_flink_project_owners`, `get_flink_project_ci_template`, `get_flink_project_dev_env` |
+| Change a project | `create_flink_project`, `register_flink_project_release`, `set_flink_project_owners` |
+| Deploy, move or delete a project | `set_flink_project_head`, `move_flink_project`, `delete_flink_project`, and the `deploy_flink_project_release` prompt |
+
+`get_resource_context` also answers for a Flink deployment (`flink`) and a
+Flink project (`flink_project`).
+
+Metrics, logs and alerts cover a whole deployment, which names every owner's
+jobs, so a Project Owner reads their own jobs through `get_flink_status`
+instead. Creating and changing things needs a role that can do it in the
+console; the MCP Agent role and automated alert investigations can read but
+not change.
+
+### Deploying, moving and deleting need your go-ahead
+
+`set_flink_project_head`, `move_flink_project` and `delete_flink_project`
+change something that is already running. Called on their own, they change
+nothing and return a preview: for a deployment, the current and target
+release, the job, the workspace and whether the job restarts. The assistant
+shows you the preview and calls the tool again with confirmation only after
+you agree. Deploying an older release is a normal way to roll back: the
+deployment history keeps every release.
+
+The project tools run through the same operation settings as the whole API:
+if your administrator leaves Flink projects read-only, they can read but not
+change. Rotating a project's CI key, changing its artifact store connection
+and the credentials of a deployment are never available through MCP: do them
+in the console, where a key is shown once.
+
 ## Tools
 
 | Tool | Reads or changes |
@@ -159,5 +201,6 @@ still apply to every call: the setting can only narrow what MCP may do.
 | `call_api` | Reads, or changes with your consent, through any allowed operation |
 | `get_fleet_status`, `get_cluster_status`, metrics, logs and alerts tools | Read status and monitoring data |
 | `create_kafka_cluster` | Creates a Kafka cluster |
+| Flink tools | Read and create Flink deployments, jobs and projects; see [Flink](#flink) |
 
 Your MCP client lists every tool with its description.

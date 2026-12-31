@@ -409,8 +409,21 @@ otherwise run `streamtime flink reconcile analytics` when they are.
 {% endcapture %}
 
 {% capture mcp %}
-Not available in MCP yet. Create the deployment from the UI, API or CLI.
-{% comment %}Gap: #1811{% endcomment %}
+Ask your assistant, for example: *"Create a Flink Job Workspace called
+analytics with 8 Flink Units."* The `create_flink_cluster` prompt walks you
+through it one question at a time:
+
+1. `list_flink_providers` and `list_flink_cloud_providers` show the choices.
+2. `get_flink_fleet_selection` lists the fleets it can run on, and
+   `validate_flink_fleet_selection` checks the one you pick.
+3. `get_flink_advanced_configuration` shows the settings, and
+   `validate_flink_advanced_configuration` checks your values.
+4. `create_flink_cluster` saves the deployment and starts provisioning. It
+   returns at once without waiting; ask for its status with
+   `get_flink_status`.
+
+Creating needs a role that can create Flink deployments. The MCP Agent role
+and automated alert investigations can read but not create.
 {% endcapture %}
 
 {% capture terraform %}
@@ -742,8 +755,15 @@ mode restarts without a savepoint, so its in-progress state is lost.
 {% endcapture %}
 
 {% capture mcp %}
-Not available in MCP yet. Submit and manage jobs from the UI or API.
-{% comment %}Gap: #1811{% endcomment %}
+Ask your assistant, for example: *"Submit the etl-main release 1.4.0 to the
+analytics workspace."*
+
+- `list_flink_jobs` lists the jobs of a Job Workspace with their status and
+  version. A Project Owner sees only the jobs of projects they own.
+- `create_flink_job` submits a job to a healthy Job Workspace and starts it.
+  It returns at once; follow it with `get_flink_status`. A Project Owner
+  submits a version of a project they own.
+- Deleting or updating a job isn't available in MCP. Use the UI, API or CLI.
 {% endcapture %}
 
 {% include tabs.html id="flink-jobs" ui=ui api=api cli=cli mcp=mcp %}
@@ -771,4 +791,24 @@ Remove the `streamtime_flink` block and run `terraform apply`, or run
 Streamtime has removed the deployment.
 {% endcapture %}
 
-{% include workload-tasks.md name="Flink" id="flink" res="analytics" path="flink" py_mod="flink_clusters" py_fn="organizations_flink" ts_fn="organizationsFlink" menu="Flink" cli="flink" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note create_section=create_section extra_section=extra_section shots="flink" tf_update=tf_update tf_delete=tf_delete %}
+{% capture flink_mcp_status %}
+Ask your assistant, for example: *"What is the state of the analytics Flink
+deployment?"*
+
+`list_flink_clusters` and `get_flink_cluster` show the deployment and its
+jobs. `get_flink_status` shows its pods, releases and events: the last
+collected status, or a live one when you ask for a refresh. A Project Owner
+sees only the jobs of the projects they own.
+{% endcapture %}
+{% capture flink_mcp_monitor %}
+Ask your assistant, for example: *"Any alerts on the analytics Flink
+deployment today?"* or *"Show its error logs from the last hour."*
+
+It uses `get_flink_alerts`, `get_flink_logs`, `list_flink_metrics` and
+`get_flink_metric`. Every query is confined to the deployment's own
+namespace, so it cannot read another deployment's data. These cover the
+whole deployment, which names every owner's jobs, so a Project Owner gets
+them through `get_flink_status` for their own jobs instead.
+{% endcapture %}
+
+{% include workload-tasks.md name="Flink" id="flink" res="analytics" path="flink" mcp_status=flink_mcp_status mcp_monitor=flink_mcp_monitor py_mod="flink_clusters" py_fn="organizations_flink" ts_fn="organizationsFlink" menu="Flink" cli="flink" cli_reconcile="yes" has_status="yes" update_body=update_body update_note=update_note create_section=create_section extra_section=extra_section shots="flink" tf_update=tf_update tf_delete=tf_delete %}

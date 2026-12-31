@@ -153,7 +153,10 @@ streamtime flink-project owners set etl --owner alice@example.com --owner bob@ex
 {% endcapture %}
 
 {% capture mcp %}
-Not available in MCP.
+Ask your assistant, for example: *"Who owns the etl project?"*
+`get_flink_project_owners` reads the list. `set_flink_project_owners`
+replaces it with the emails you give; only an Administrator or a current
+owner can do that, and only an Administrator can leave the list empty.
 {% endcapture %}
 
 {% capture terraform %}
@@ -253,7 +256,11 @@ streamtime flink-project rotate-key etl     # the CI key, shown once
 {% endcapture %}
 
 {% capture mcp %}
-Not available in MCP.
+Ask your assistant, for example: *"Create a Flink project etl in the
+analytics workspace with 2 Flink Units."* `create_flink_project` creates it,
+and `list_flink_projects`, `get_flink_project`, `get_flink_project_ci_template`
+and `get_flink_project_dev_env` read it back. The CI key is not available in
+MCP: create or rotate it in the UI, API or CLI, where it is shown once.
 {% endcapture %}
 
 {% capture terraform %}
@@ -457,7 +464,11 @@ streamtime flink-project versions etl
 ```
 {% endcapture %}
 {% capture mcp %}
-Not available in MCP.
+Ask your assistant, for example: *"Register release 1.4.0 of etl from
+ghcr.io/acme/etl:1.4.0."* `register_flink_project_release` records a build
+that is already in the project's own store, by its location and digest.
+`list_flink_project_versions` lists the releases. Uploading a build isn't
+available in MCP: CI does it.
 {% endcapture %}
 {% include tabs.html id="flink-project-version" ui=ui api=api cli=cli mcp=mcp %}
 
@@ -720,7 +731,13 @@ Add `--flink-units N` to book another number of Flink Units in the new
 workspace.
 {% endcapture %}
 {% capture mcp %}
-Not available in MCP.
+Ask your assistant, for example: *"Move the etl project to the next
+workspace."* `move_flink_project` first shows what would happen (where it
+moves from and to, the release and job, the Flink Units it books, and that
+running state isn't carried over) and changes nothing. Once you agree, the
+assistant calls it again with your confirmation and the move starts. It
+returns at once; follow it with `get_flink_project_head` and
+`get_flink_status`.
 {% endcapture %}
 {% capture terraform %}
 Not managed by Terraform: a move is an action, not a setting.
@@ -799,8 +816,23 @@ streamtime flink-project deployments etl
 ```
 {% endcapture %}
 {% capture mcp %}
-MCP reads the job's status, metrics and logs: *"Is the etl-main job
-healthy?"* Deploying isn't available in MCP.
+Ask your assistant, for example: *"Deploy etl release 2.0.0."* The
+`deploy_flink_project_release` prompt walks through it:
+
+1. `get_flink_project_head` shows the release the project runs now, and
+   `list_flink_project_versions` the releases it can run.
+2. `set_flink_project_head` without confirmation changes nothing and shows the
+   current and target release, the job, the workspace and whether the job
+   restarts. Moving to an older release may need the `stateless` upgrade mode,
+   which doesn't keep running state.
+3. Once you agree, the assistant calls it again with your confirmation. The
+   job updates to the release; the call returns at once.
+4. `get_flink_status` shows the job reach Healthy, and
+   `list_flink_project_deployments` shows the history. To go back, set the
+   earlier release the same way.
+
+The assistant can't deploy for a project you don't own, and the MCP Agent
+role and automated alert investigations can't change anything.
 {% endcapture %}
 {% include tabs.html id="flink-project-run" ui=ui api=api cli=cli mcp=mcp %}
 
@@ -845,4 +877,6 @@ Apache Flink.
 Deleting removes the project, every version and its CI key. It is refused
 while a Flink deployment or job still runs one of its versions.
 `streamtime flink-project delete etl`, `DELETE $API/flink-projects/etl/`,
-or remove the `streamtime_flink_project` resource.
+or remove the `streamtime_flink_project` resource. With MCP,
+`delete_flink_project` first shows what would be deleted and changes nothing;
+it deletes only after you agree.

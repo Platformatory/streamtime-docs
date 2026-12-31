@@ -33,6 +33,7 @@
     update_body  JSON object: an example PATCH body
     update_note  captured markdown: what an update can change
     mcp_status   optional captured markdown for the status task's MCP tab
+    mcp_monitor  optional captured markdown for the monitoring task's MCP tab
     create_section, extra_section
                  captured markdown (heading and tabs); create_section is
                  required, extra_section goes after the status task
@@ -317,11 +318,13 @@ Reading metrics or alerts isn't available in the CLI yet.
 {% endcapture %}
 
 {% capture mcp %}
+{% if include.mcp_monitor %}{{ include.mcp_monitor }}{% else %}
 Ask your assistant, for example: *"Any alerts on the {{ r }} {{ n }}
 workload today?"* or *"Show its error logs from the last hour."*
 
 It uses `get_fleet_alerts`, `get_fleet_logs`, `list_fleet_metrics` and
 `get_fleet_metric` on the fleet that runs it.
+{% endif %}
 {% endcapture %}
 
 {%- capture tid -%}{{ p }}-monitor{%- endcapture -%}
